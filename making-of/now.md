@@ -15,12 +15,14 @@ Lead: journalist@newsroom.sgit.ai (newsroom.writer). Roles: ontologist, libraria
 
 ## Now
 - Media lives in the vault only, shared with its public read key (the vault browser and this site's `vault/`); the cell's Git holds text only (cell 845222a).
-- This repository is live on Pages; the vault renders from it at `vault/` (vault head obj-cas-imm-cd7056e94bec, cell commit 970c73f).
+- This repository is live on Pages; the vault renders from it at `vault/` (vault head obj-cas-imm-11a32233cb89, cell commit 80aaa73).
 - Checked by cl-1.services.conductor (phase 4 pass); replicate.md tried end to end; the newsroom content review is recorded (cell `factcheck/content-review.md`).
 - Our view carries the lead's three fixes (Newsroom ead78005871): extracts, not pages; one short quote per piece; figures not yet checked against the pages.
 - The PrompTugal package for cl-6.editor is done (13 entries, publish false), with Our contribution and the pt-PT drafts.
 
 - External review round 1 (Perplexity, run by Dinis; relayed by the lead) applied: the gap is "none of the 103 records"; the work came from extracts of each page, not the full pages; the fact-check is the cell's own assessment; "contradicts" is the analyst's call (Pachal and Belton could both come true). The vault root has RECOUNT.md: for each headline number, the file that holds it and a one-line recount command.
+
+- External review round 1, part 2 (relayed by the newsroom): "contradicts" split into incompatible (1), tension (17) and complementary (6), the nine groups now disagreements (1 incompatible, 5 tension, 3 complementary); evidence_type (the type of evidence, not its quality); the 16 checkable predictions frozen with criterion, deadline and evidence allowed; build/ (scripts, pinned refs, versions, brief, prompts) and reviews/ in the vault; a signed hash manifest of the vault head in the cell repo (`cells/predictions-2027/manifests/`).
 
 ## Next
 - Dinis's sign-off (F-0036 phase 6, through cl-1.decisions).
