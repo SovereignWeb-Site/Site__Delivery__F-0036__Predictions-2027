@@ -15,8 +15,8 @@
   {"title": "Graphs", "caption": "per prediction, per author and for the corpus; JSON and Turtle (14,451 triples), with SPARQL examples"},
   {"title": "The analysis", "caption": "seven themes, 110 relations, nine disagreements, evidence strength, stakes, sixteen checkable predictions, the gap"},
   {"title": "103 infographics", "caption": "one per piece, AI-generated from our record alone (Made by AI)"},
-  {"title": "4 charts", "caption": "themes, evidence, organisations named by two or more pieces, the contradictions"},
-  {"title": "11 article drafts in the vault", "caption": "the hub, seven theme articles, the contradictions, Our view (by the lead) and its notes; Our contribution is a further draft in the PrompTugal package"},
+  {"title": "4 charts", "caption": "themes, evidence, organisations named by two or more pieces, the disagreements"},
+  {"title": "11 article drafts in the vault", "caption": "the hub, seven theme articles, the disagreements, Our view (by the lead) and its notes; Our contribution is a further draft in the PrompTugal package"},
   {"title": "The explainer video", "caption": "102 seconds, captions burned in, no voice and no music"},
   {"title": "The published vault", "caption": "vault wh0vdu7y, public read key, rendered into this site's vault folder at every build"}
  ],
@@ -25,7 +25,7 @@
  "checks_note": "the cell's own check vs extracts",
  "verify": [
   {"what": "103 pieces, one record each", "result": "103 records, 103 extracts, 103 listed", "where": "the vault's data/records, and the cell's factcheck/report.md"},
-  {"what": "Seven themes, nine disagreements", "result": "in the analysis files", "where": "the vault's analysis/themes.json and analysis/contradictions.json"},
+  {"what": "Seven themes, nine disagreements", "result": "in the analysis files", "where": "the vault's analysis/themes.json and analysis/disagreements.json"},
   {"what": "No invented figure", "result": "0 high in the cell's own fact-check against the lead's extracts (not an independent review)", "where": "https://github.com/PrompTugal/AgileCell__News__Newsroom/tree/dev/cells/predictions-2027/factcheck"},
   {"what": "Quotes match the pages", "result": "not yet checked: as extracted", "where": "each record links its original on niemanlab.org"},
   {"what": "The vault can be cloned from this site", "result": "tried locally on 11 Dec 2026", "where": "replicate.md"}

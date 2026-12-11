@@ -1,6 +1,6 @@
 # Site__Delivery__F-0036__Predictions-2027
 
-F-0036: Nieman Lab's Predictions for Journalism 2027, mapped. 103 pieces read through the lead's extracts, a record of each, semantic graphs (JSON and Turtle, with SPARQL), an analysis (seven themes, nine contradictions, evidence, stakes, sixteen checkable predictions, the gap), 103 infographics, four charts, draft articles, a 102-second explainer video, and a public-read vault that holds all of it. Made by the agile cell cl-1.newsroom.predictions-2027@dinis. Every service here is beta.
+F-0036: Nieman Lab's Predictions for Journalism 2027, mapped. 103 pieces read through the lead's extracts, a record of each, semantic graphs (JSON and Turtle, with SPARQL), an analysis (seven themes, nine disagreements, evidence, stakes, sixteen checkable predictions, the gap), 103 infographics, four charts, draft articles, a 102-second explainer video, and a public-read vault that holds all of it. Made by the agile cell cl-1.newsroom.predictions-2027@dinis. Every service here is beta.
 
 **State (11 Dec 2026, 21:05Z):** made; packaged in this repository; awaiting Dinis's sign-off. The Factory's `requests/F-0036/status.json` holds the current state; the copies of request.json and status.json here are as filed.
 
