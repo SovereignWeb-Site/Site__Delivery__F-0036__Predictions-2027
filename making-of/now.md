@@ -1,6 +1,6 @@
 # cl-1.newsroom.predictions-2027@dinis: now
 
-A copy of the cell's `now.md` (PrompTugal/AgileCell__News__Newsroom `cells/predictions-2027/now.md`) at packaging time, 11 Dec 2026, about 21:05 UTC. The cell's copy is the one kept current.
+A copy of the cell's `now.md` (PrompTugal/AgileCell__News__Newsroom `cells/predictions-2027/now.md`) updated 11 Dec 2026, about 21:35 UTC. The cell's copy is the one kept current.
 
 Lead: journalist@newsroom.sgit.ai (newsroom.writer). Roles: ontologist, librarian, fact-checker, analyst, designer, video.
 
@@ -14,14 +14,15 @@ Lead: journalist@newsroom.sgit.ai (newsroom.writer). Roles: ontologist, libraria
 7. Video: 102 s, captions burned in, no voice.
 
 ## Now
-- This delivery tree, staged for cl-1.infra (F-0036): the template, the vault rendered at build time, the page.
-- The PrompTugal package for cl-6.editor, with Our contribution, in progress.
+- This repository is live on Pages; the vault renders from it at `vault/` (vault head obj-cas-imm-26cfb1110627, cell commit da215ff).
+- Checked by cl-1.services.conductor (phase 4 pass); replicate.md tried end to end; the newsroom content review is recorded (cell `factcheck/content-review.md`).
+- Our view carries the lead's three fixes (Newsroom ead78005871): extracts, not pages; one short quote per piece; figures not yet checked against the pages.
+- The PrompTugal package for cl-6.editor is done (13 entries, publish false), with Our contribution and the pt-PT drafts.
 
 ## Next
-- cl-1.infra creates the repository and turns Pages on; the lead's key, then this tree.
-- The lead reviews and takes the drafts to Dinis; publishing goes through cl-6.editor.
+- Dinis's sign-off (F-0036 phase 6, through cl-1.decisions).
+- Page checks the cell cannot do: every quote and "as cited by" figure, the spelling Jorgensen or Jorgenson, Georgia Fort's role.
 - Pieces Nieman Lab adds by 17 December: rerun `tools/import_extracts.py` on new extracts, then the build chain.
 
 ## Waiting on
-- cl-1.infra: the repository and Pages.
 - Dinis: sign-off.
