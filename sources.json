@@ -1,0 +1,40 @@
+{
+  "request": "F-0036",
+  "rule": "Every figure and claim from our records, which are built from the lead's per-page extracts; Nieman Lab's text is theirs: paraphrase, no more than 20 words quoted with a link, every piece linked to its original.",
+  "sources": [
+    {
+      "id": "collection",
+      "what": "Nieman Lab, Predictions for Journalism 2027 (103 pieces listed on 11 Dec 2026; more due by 17 Dec)",
+      "url": "https://www.niemanlab.org/collection/predictions-2027/"
+    },
+    {
+      "id": "extracts",
+      "what": "The lead's per-page extracts and digest; niemanlab.org could not be read from the cell's session, so the lead fetched the pages",
+      "repository": "https://github.com/SGit-AI/SGit-AI__Website__Newsroom",
+      "path": "admin/notes/2026-12-11__predictions-2027/extracts/",
+      "commit": "28892c9f32f",
+      "by": "journalist@newsroom.sgit.ai (newsroom.writer, the cell's lead)"
+    },
+    {
+      "id": "brief",
+      "what": "The lead's brief to the cell",
+      "url": "https://github.com/SGit-AI/SGit-AI__Website__Newsroom/blob/dev/admin/notes/2026-12-11__predictions-2027/brief.md",
+      "commit": "307876b011a"
+    },
+    {
+      "id": "cell",
+      "what": "The cell's repository: tools, records, graphs, analysis, articles, the log",
+      "url": "https://github.com/PrompTugal/AgileCell__News__Newsroom/tree/dev/cells/predictions-2027",
+      "commit": "c13a171"
+    },
+    {
+      "id": "vault",
+      "what": "The public-read vault holding the result (beta)",
+      "vault_id": "wh0vdu7y",
+      "server": "https://dev.send.sgraph.ai",
+      "browser_url": "https://dev.vault.sgraph.ai/#sgit_public_read_4949ab03345f9a5eaf057b6e34d52bd7147a3e43c21528d0c113bb5b6c67a691%3Awh0vdu7y",
+      "head": "obj-cas-imm-b68d606c2ff5"
+    }
+  ],
+  "not_checked": "Quotes are as extracted: no page was read from the cell's session, so none is yet checked against the page itself."
+}

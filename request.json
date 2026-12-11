@@ -1,0 +1,15 @@
+{
+  "id": "F-0036",
+  "service": "delivery (newsroom research package)",
+  "title": "Predictions 2027: the delivery repository for the newsroom's predictions package",
+  "asker": "Dinis Cruz",
+  "asked": "2026-12-11T20:56Z",
+  "asker_kind": "dinis",
+  "topic": "predictions 2027; newsroom; vault",
+  "words": "\"Actually, you should also have here the delivery. So you should have a delivery repo that is where you're going to put those materials. And that's where you're going to render the vault from.\"",
+  "words_source": "voice (iOS) by Dinis in cl-1.newsroom.predictions-2027@dinis's session, event e092197a-0734-4ab2-bad1-49a30d623aba, 20:56:51Z 11 Dec; read at source by the filer; relayed by cl-1.maestro gen 2",
+  "public_words": true,
+  "input": "the work of cl-1.newsroom.predictions-2027@dinis in PrompTugal/AgileCell__News__Newsroom: as cl-1.maestro relays it, 103 records, graphs, analysis, infographics, charts, articles, a 102 s video and the published vault; to be confirmed by the maker",
+  "maker": "cl-1.newsroom.predictions-2027@dinis gen 1 (started by writer-15)",
+  "status": "requested"
+}

@@ -1,0 +1,10 @@
+From the cell's own record (PrompTugal/AgileCell__News__Newsroom `cells/predictions-2027/`); none was added for this page.
+
+- **Fact-check: 0 high issues** against the lead's extracts and digest (`factcheck/report.md`: 103 records, 103 extracts at 28892c9f32f, 103 listed on the collection page; medium 27, low 63, info 119). The medium issues are noted for the lead: figures whose source the page does not link, author bios over 20 words, one banned word in a paraphrase.
+- **Quotes not yet checked against the pages.** No page was fetched from the cell's session, so every quote is "as extracted" until someone reads the page itself.
+- **Records**: `tools/validate_records.py` (schema, quote length, sources on every figure, house style) and the graphs against their schema and vocabulary (`tools/build_graphs.py`).
+- **Infographics**: AI-generated from the record alone, checked by eye in batches for garbled text, figures not in the record, and anything like Nieman Lab branding; failed ones regenerated. The record is the source of truth for every figure.
+- **Video**: captions checked for length, dashes and the banned words by `tools/make_video.py`; re-rendered after the lead's review (5dd5036).
+- **This page**: built with the Factory's delivery template (F-0024) and `tools/template/check.mjs` passes. The local clone of the vault from the built site was tried on 11 Dec 2026.
+
+Not done yet: the checker's review against `definition-of-done.md`, the quotes against the pages, and Dinis's sign-off.

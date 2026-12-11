@@ -1,0 +1,58 @@
+name: Pages
+# On every push to dev: check who signed the new commits, then build and check this delivery's page with
+# tools/build-site.sh (the F-0024 template), then deploy _site/ to GitHub Pages. GitHub Pages address with HTTPS;
+# no custom domain, no DNS. Pages is turned on by cl-1.infra.
+# F-0036 changes to F-0012's pages.yml, each kept small:
+#   1. the signer check (.github/ci/signers.mjs, as signers.yml runs it) runs BEFORE the build, so an unsigned
+#      commit is never rendered (cl-1.infra, 11 Dec 2026); it needs the full history and reads the Actions API;
+#   2. a pip step installs sgit-ai 0.27.0, which build-site.sh uses to clone the vault read-only from
+#      dev.send.sgraph.ai and publish it as static files into _site/vault/ (no vault object is in git).
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Who signed the new commits (before anything is built)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: node .github/ci/signers.mjs "$BEFORE" "$AFTER"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: sgit, so build-site.sh can render the vault (pinned to the version the build was tested with)
+        run: pip install sgit-ai==0.27.0
+      - name: Playwright, so build.mjs draws the share card as PNG (share previews do not show SVG)
+        run: |
+          sudo npm install -g --prefix /usr/local playwright@1.49.1
+          /usr/local/bin/playwright install --with-deps chromium
+      - run: bash tools/build-site.sh
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

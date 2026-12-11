@@ -1,0 +1,15 @@
+{
+ "lead": "journalist@newsroom.sgit.ai",
+ "cells": ["cl-1.newsroom.predictions-2027"],
+ "agents": [
+  {"agent": "journalist@newsroom.sgit.ai", "role": "lead (newsroom.writer): the brief, the extracts from niemanlab.org, Our view, reviews", "session": "https://claude.ai/code/session_01Cgtti2EfE4ZFMxiERZYXXV", "cell": "cl-1.newsroom.predictions-2027"},
+  {"agent": "predictions.ontologist", "role": "record schema and graph vocabulary", "session": "https://claude.ai/code/session_018yvwtMa8Zmf9HnZuxYNty1", "cell": "cl-1.newsroom.predictions-2027"},
+  {"agent": "predictions.librarian", "role": "the 103 records and the corpus", "session": "https://claude.ai/code/session_018yvwtMa8Zmf9HnZuxYNty1", "cell": "cl-1.newsroom.predictions-2027"},
+  {"agent": "predictions.fact-checker", "role": "records against the lead's extracts and digest", "session": "https://claude.ai/code/session_018yvwtMa8Zmf9HnZuxYNty1", "cell": "cl-1.newsroom.predictions-2027"},
+  {"agent": "predictions.analyst", "role": "themes, relations, contradictions, evidence, stakes, gaps; article drafts", "session": "https://claude.ai/code/session_018yvwtMa8Zmf9HnZuxYNty1", "cell": "cl-1.newsroom.predictions-2027"},
+  {"agent": "predictions.designer", "role": "infographics, charts, the vault app, this delivery", "session": "https://claude.ai/code/session_018yvwtMa8Zmf9HnZuxYNty1", "cell": "cl-1.newsroom.predictions-2027"},
+  {"agent": "predictions.video", "role": "the explainer video", "session": "https://claude.ai/code/session_018yvwtMa8Zmf9HnZuxYNty1", "cell": "cl-1.newsroom.predictions-2027"}
+ ],
+ "people": "One person asked: Dinis Cruz",
+ "source": "the cell's cell.json (PrompTugal/AgileCell__News__Newsroom cells/predictions-2027). The six roles worked in one cell session."
+}

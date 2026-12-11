@@ -1,0 +1,158 @@
+/* Delivery sites: one look for the Factory and every delivery (F-0024, deliverable 2).
+   The stage and the record (creative direction, Production Office 83ae852): the stage is always dark, the deck's look;
+   the record is paper, light or dark by the reader's setting. Inter when installed, else the system sans (no font
+   files are fetched); no scripts on the record; no external resources; readable at 360 px.
+   Colour grammar (the F-0021 creative direction): agent at work = magenta, a person or a boundary held = teal,
+   the gap or a risk = amber, went wrong = coral, signed or done = mint. A delivery may set its own --accent. */
+:root{
+  --bg:#f7f6fb;--fg:#17151f;--muted:#55526a;--line:#dddae8;--card:#fff;--code:#efedf6;
+  --agent:#a3168f;--person:#2f5f8c;--risk:#8a5a00;--fail:#b3264a;--done:#11704f;
+  --accent:var(--agent);--link:#1f5480;--glow:rgba(216,30,191,.10);
+  --radius:14px;--wrap:70rem;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#07060c;--fg:#f1eff8;--muted:#b4b1c8;--line:#2a2740;--card:#110f1c;--code:#1a1729;
+  --agent:#e44bd0;--person:#7fb2e0;--risk:#ffbf47;--fail:#ff6b8a;--done:#5ff0c4;
+  --link:#8cc0ee;--glow:rgba(216,30,191,.22);
+}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.skip{position:absolute;left:-999px}.skip:focus{left:1rem;top:1rem;background:var(--card);padding:.4rem .7rem;z-index:5}
+main,footer{max-width:var(--wrap);margin:0 auto;padding:0 16px}
+body>header{max-width:none;margin:0;padding:0}
+a{color:var(--link);overflow-wrap:anywhere;text-underline-offset:.15em}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+
+/* hero */
+header.hero{padding-top:1.1rem;padding-bottom:1.4rem}
+header nav{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:1.1rem;font-size:.93rem;padding-bottom:.3rem;scrollbar-width:thin}header nav a{white-space:nowrap}header nav a{font-weight:600;text-decoration:none}
+header nav a:hover{text-decoration:underline}
+.kicker{margin:1.6rem 0 0;color:var(--muted);font:600 .8rem/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase}
+.beta{border:1px solid currentColor;border-radius:999px;padding:0 .5rem;letter-spacing:.08em}
+h1{font-size:clamp(2rem,6vw,3.3rem);line-height:1.06;letter-spacing:-.02em;font-weight:800;margin:.45rem 0 .7rem;overflow-wrap:anywhere}
+h1 em,h2 em{font-style:normal;color:var(--accent)}
+h2{font-size:clamp(1.35rem,3.2vw,1.75rem);line-height:1.2;letter-spacing:-.01em;margin:0 0 .8rem}
+h3{font-size:1.12rem;margin:1.5rem 0 .4rem}h4{font-size:1rem;margin:1rem 0 .3rem}
+.lede{font-size:1.18rem;max-width:44rem;color:var(--muted);margin:0}
+p,li,dd,blockquote{max-width:70ch}
+.meta{color:var(--muted);font-size:.88rem}
+
+/* at a glance: the five numbers every delivery page leads with */
+dl.glance{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:.7rem;margin:1.4rem 0 0;padding:0}
+dl.glance div{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:.75rem .9rem;border-top:4px solid var(--g,var(--accent))}
+dl.glance dt{font:600 .72rem/1.3 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+dl.glance dd{margin:.2rem 0 0;font-size:1.45rem;font-weight:800;line-height:1.15;overflow-wrap:anywhere}
+dl.glance dd small{display:block;font-size:.8rem;font-weight:500;color:var(--muted);margin-top:.2rem}
+.g-time{--g:var(--person)}.g-team{--g:var(--agent)}.g-cost{--g:var(--risk)}.g-checks{--g:var(--done)}.g-posted{--g:var(--person)}
+
+/* banner and states */
+.banner{border:2px solid var(--risk);border-radius:var(--radius);padding:.7rem 1rem;background:var(--card);margin:1.2rem 0 0;max-width:46rem}
+.banner strong{color:var(--risk)}
+.wait{color:var(--risk);font-weight:700}.ok{color:var(--done);font-weight:700}
+.wait.banner{color:var(--fg);font-weight:400}
+.status{display:inline-block;border-radius:999px;padding:.05rem .65rem;font-size:.78rem;font-weight:700;border:1px solid currentColor;text-transform:uppercase;letter-spacing:.05em;color:var(--risk)}
+.status.s-delivered,.status.s-signed,.status.s-signed-off{color:var(--done)}.status.s-failed{color:var(--fail)}
+
+/* sections */
+main{padding-bottom:2.5rem}
+section{border-top:1px solid var(--line);padding:1.8rem 0 .8rem;scroll-margin-top:1rem}
+section>h2::before{content:attr(data-n);display:block;font:600 .72rem/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.14em;color:var(--muted);margin-bottom:.45rem}
+
+/* play: the delivery's main experience (a deck, a film, a tool) */
+.play{display:flex;flex-wrap:wrap;align-items:center;gap:1rem 1.4rem;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:var(--radius);padding:1rem 1.2rem;margin:1rem 0}
+.play p{margin:0}
+.btn{display:inline-block;font-weight:800;padding:.65rem 1.15rem;border-radius:10px;background:var(--accent);color:#fff;text-decoration:none}
+.btn:hover{filter:brightness(1.1)}
+.dl{display:inline-block;font-weight:700;padding:.5rem 1rem;border:2px solid var(--accent);border-radius:10px;text-decoration:none}
+
+/* a person's words in serif with a teal rule (the one serif on the page, and it means a person is speaking) */
+blockquote{margin:1rem 0;padding:.4rem 1.1rem;border-left:4px solid var(--person);background:var(--card);border-radius:0 var(--radius) var(--radius) 0}
+blockquote.words p{font:1.14rem/1.55 Georgia,"Times New Roman",serif}
+blockquote.words cite{display:block;font:500 .85rem/1.4 system-ui,sans-serif;color:var(--muted);margin:-.3rem 0 .5rem}
+
+/* team */
+.team{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,17rem),1fr));gap:.7rem;margin:1rem 0;padding:0;list-style:none}
+.team li{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:.7rem .9rem;max-width:none}
+.team li b{display:block;font:700 .9rem/1.35 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.team li span{display:block;font-size:.9rem;color:var(--muted);margin-top:.2rem}
+.team li.lead{border-color:var(--agent)}
+.team li i{font-style:normal;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--agent)}
+
+/* timeline: brief to sign-off */
+ol.timeline{list-style:none;margin:1rem 0;padding:0 0 0 1.2rem;border-left:3px solid var(--line);max-width:46rem}
+ol.timeline li{position:relative;margin:0 0 .9rem;padding-left:.4rem}
+ol.timeline li::before{content:"";position:absolute;left:-1.72rem;top:.45rem;width:.8rem;height:.8rem;border-radius:50%;background:var(--card);border:3px solid var(--k,var(--agent))}
+ol.timeline li.k-person{--k:var(--person)}ol.timeline li.k-done{--k:var(--done)}ol.timeline li.k-risk{--k:var(--risk)}ol.timeline li.k-fail{--k:var(--fail)}
+ol.timeline time{font:600 .8rem/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--muted);display:block}
+
+/* results, tables, code, details */
+.results{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr));gap:1rem;margin:1rem 0}
+figure{margin:0}figure img,figure video{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--card)}
+figcaption{font-size:.9rem;color:var(--muted);margin-top:.35rem}
+.result.file{border:1px solid var(--line);border-radius:var(--radius);background:var(--card);padding:1rem}
+.held{border:1px dashed var(--risk);border-radius:var(--radius);padding:.7rem 1rem;background:var(--card)}
+ul.made{columns:2 20rem;padding-left:1.2rem}ul.made li{break-inside:avoid;margin-bottom:.3rem}
+.table{overflow-x:auto;max-width:100%}table{border-collapse:collapse;font-size:.92rem;margin:.8rem 0;width:100%}
+th,td{border:1px solid var(--line);padding:.45rem .6rem;vertical-align:top;text-align:left}th{background:var(--card);font-size:.85rem}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--code);padding:.08em .3em;border-radius:4px;overflow-wrap:anywhere}
+pre{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:.9rem 1rem;overflow-x:auto;font-size:.88rem;line-height:1.5;max-width:100%}
+pre code{background:none;padding:0}pre.prompt{white-space:pre-wrap;overflow-wrap:anywhere}
+details{border:1px solid var(--line);border-radius:var(--radius);background:var(--card);padding:.55rem .95rem;margin:.6rem 0;max-width:100%}
+summary{cursor:pointer;font-weight:700;overflow-wrap:anywhere}details[open] summary{margin-bottom:.5rem}
+dl.facts{display:grid;grid-template-columns:max-content 1fr;gap:.3rem 1rem;max-width:46rem}dl.facts dt{font-weight:700;color:var(--muted)}dl.facts dd{margin:0;overflow-wrap:anywhere}
+@media (max-width:560px){dl.facts{grid-template-columns:1fr}dl.facts dd{margin-bottom:.4rem}}
+hr{border:0;border-top:1px solid var(--line);margin:1.4rem 0;max-width:46rem}
+ul.posted{list-style:none;padding:0}ul.posted li{padding:.45rem 0;border-bottom:1px solid var(--line)}
+ul.cols{columns:2 18rem;font-size:.9rem}ul.cols li{break-inside:avoid}
+ol.history{font-size:.95rem}
+footer{border-top:1px solid var(--line);padding-top:1rem;padding-bottom:2rem;color:var(--muted);font-size:.88rem}
+@media (prefers-reduced-motion:no-preference){a,.btn{transition:filter .15s}}
+@media print{header nav,.skip{display:none}body{background:#fff;color:#000}section{break-inside:avoid-page}}
+
+/* ---- the stage: always dark, the deck's look (black, magenta from above, teal floor), the thing itself first */
+.stage{background:radial-gradient(60rem 24rem at 82% -6rem,rgba(216,30,191,.34),transparent 70%),radial-gradient(70rem 18rem at 50% 120%,rgba(75,124,170,.32),transparent 70%),#000;color:#fff}
+.stage-in{max-width:var(--wrap);margin:0 auto;padding:1rem 16px 2rem}
+.stage a{color:#8cc0ee}.stage nav a{color:#e9e6f5}
+.stage .kicker{color:#b4b1c8}.stage .lede{color:#d4d1e4}
+.stage h1{font-size:clamp(2.1rem,6.4vw,4rem);margin-top:.5rem}
+.promise{font-weight:800;font-size:clamp(1.15rem,2.6vw,1.6rem);margin:.2rem 0 .8rem;color:#fff}
+.poster{margin:1.2rem 0 .4rem;max-width:56rem}.poster img{border:1px solid #2a2740;border-radius:var(--radius)}
+.stage .play{background:none;border:0;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;margin:1rem 0 0;max-width:56rem;color:#d4d1e4}
+.stage .play span{max-width:44rem}
+.btn{background:var(--accent);color:#fff!important}
+.stage .banner{background:rgba(0,0,0,.5);color:#fff;border-color:#ffbf47}.stage .banner strong{color:#ffbf47}
+/* ---- the facts strip: the same six facts on every delivery, each a link down to its section */
+.strip-wrap{max-width:var(--wrap);margin:-1.2rem auto 0;padding:0 16px;position:relative}
+dl.facts-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:0;margin:0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.18)}
+dl.facts-strip div{padding:.7rem .9rem;border-right:1px solid var(--line);border-bottom:1px solid var(--line);border-top:4px solid var(--g,var(--line))}
+dl.facts-strip dt{font:600 .7rem/1.3 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+dl.facts-strip dd{margin:.2rem 0 0;font-size:1.12rem;font-weight:800;line-height:1.2}
+dl.facts-strip dd a{color:var(--fg);text-decoration:none}dl.facts-strip dd a:hover{text-decoration:underline}
+dl.facts-strip small{display:block;font-size:.78rem;font-weight:500;color:var(--muted);margin-top:.15rem}
+.f-asked{--g:var(--person)}.f-time{--g:var(--person)}.f-team{--g:var(--agent)}.f-cost{--g:var(--muted)}.f-checks{--g:var(--done)}.f-posted{--g:var(--person)}
+/* ---- the team as lights: a still slice of the city */
+figure.city{margin:1rem 0;background:#07060c;border-radius:var(--radius);padding:.4rem;max-width:60rem}
+svg.lights{display:block;width:100%;height:auto}
+svg.lights .district{fill:none;stroke:#4b7caa;stroke-opacity:.55;stroke-width:1.5}
+svg.lights .dlabel{fill:#7fb2e0;font:600 14px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.08em}
+svg.lights .halo{fill:#d81ebf;fill-opacity:.16}
+svg.lights .light{fill:#e44bd0}svg.lights .light.lead{fill:#fff;stroke:#e44bd0;stroke-width:3}
+svg.lights .arc{fill:none;stroke:#e44bd0;stroke-opacity:.6;stroke-width:2;stroke-dasharray:5 5}
+.tag{font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--agent);border:1px solid currentColor;border-radius:999px;padding:0 .4rem}
+.time-line{font-size:1.1rem}
+ol.timeline.states{margin-top:.6rem}
+.ai{font-size:.92rem;color:var(--muted);border-left:3px solid var(--agent);padding-left:.7rem}
+.preview-words{border:2px dashed var(--risk);border-radius:var(--radius);padding:.4rem 1rem;margin:1rem 0}
+.contact{font-size:1.1rem;font-weight:700;margin:2rem 0 0}
+
+/* stage with a poster: text left, picture right; on a phone the picture follows the text */
+.stage.has-poster .stage-in{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);grid-template-areas:"nav nav" "text poster";gap:0 2rem;align-items:center}
+.stage.has-poster nav{grid-area:nav}.stage.has-poster .stage-text{grid-area:text}.stage.has-poster .poster{grid-area:poster;margin:1.2rem 0 0;max-width:none}
+@media (min-width:861px){.stage.has-poster .poster{margin-right:calc(-1 * max(16px, (100vw - var(--wrap)) / 2 + 16px))}.stage.has-poster .poster img{border-radius:var(--radius) 0 0 var(--radius);border-right:0}}
+.stage.has-poster{overflow:hidden}
+.stage .poster figcaption{color:#b4b1c8;font-size:.8rem;padding-right:24px;max-width:46rem}
+@media (max-width:860px){.stage.has-poster .stage-in{grid-template-columns:1fr;grid-template-areas:"nav" "text" "poster"}}
+.play.views{border-left-color:var(--agent)}
+.crumb{font-size:.92rem;color:#b4b1c8;margin:-.4rem 0 .9rem}.crumb a{color:#8cc0ee}
+ul.caught{list-style:none;padding:0;margin:0 0 1rem}ul.caught li{border-left:3px solid var(--fail);padding:.2rem 0 .2rem .7rem;margin:.3rem 0}
+dl.facts-strip dd.long{font-size:.92rem;font-weight:700}

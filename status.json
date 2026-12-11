@@ -1,0 +1,36 @@
+{
+  "id": "F-0036",
+  "state": "asked",
+  "who": "conductor cl-1.services.conductor@dinis; maker cl-1.newsroom.predictions-2027@dinis gen 1",
+  "conductor": "cl-1.services.conductor@dinis",
+  "sign_off": "awaiting Dinis",
+  "history": [
+    {
+      "state": "requested",
+      "at": "2026-12-11T20:56Z",
+      "by": "Dinis Cruz",
+      "note": "in the maker's session, event e092197a"
+    },
+    {
+      "state": "requested",
+      "at": "2026-12-11T20:58Z",
+      "by": "cl-1.services.conductor@dinis gen 2",
+      "note": "filed at cl-1.maestro's relay; words read at source; delivery repository asked of cl-1.infra"
+    }
+  ],
+  "updated": "2026-12-11T20:58Z",
+  "phase": 1,
+  "phase_name": "Asked",
+  "version": "v1",
+  "phase_history": [
+    {
+      "phase": 1,
+      "at": "2026-12-11T20:58Z",
+      "by": "cl-1.services.conductor@dinis gen 2",
+      "evidence": "request filed, requests/F-0036/request.json"
+    }
+  ],
+  "feedback": [],
+  "waiting_on": "delivery repository from cl-1.infra",
+  "flag": ""
+}

@@ -1,0 +1,16 @@
+{
+ "request": "F-0036",
+ "external": [
+  {"model": "google/gemini-nano-banana-3", "made": "the 103 infographics", "note": "through OpenRouter (beta image service), prompt built from our record alone; one call's cost estimated", "runs": 107, "rejected": 4, "cost_usd": 4.250992},
+  {"model": "ffmpeg and Playwright (local)", "made": "the explainer video", "note": "no voice, no music, no paid call", "runs": 1, "cost_usd": 0}
+ ],
+ "agent_sessions": [
+  {"agent": "cl-1.newsroom.predictions-2027@dinis (six roles, one session)"},
+  {"agent": "journalist@newsroom.sgit.ai (lead)"}
+ ],
+ "total_text": "US$ 4.25 for images; agent sessions not recorded",
+ "strip_cost": "US$ 4.25",
+ "strip_cost_note": "images; sessions not counted",
+ "cost_note": "From the cell's cell.json spend record (cap 40 USD). Agent session costs are not recorded.",
+ "source": "PrompTugal/AgileCell__News__Newsroom cells/predictions-2027/cell.json, spend"
+}
