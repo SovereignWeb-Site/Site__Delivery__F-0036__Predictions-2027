@@ -29,7 +29,7 @@
 - [ ] Every prompt verbatim: the infographic prompts are built from the records by `tools/infographics.py` in the cell and logged there; not copied here.
 - [x] Every external model and its parameters: `models.json`; the agents' sessions by link (`page-team.json`).
 - [ ] Everything made on the way in `outputs/`: kept in the cell's repository and the vault, not copied here.
-- [x] `replicate.md` lets someone else make it again.
+- [x] `replicate.md` lets someone else make it again: tried end to end from clean clones on 11 Dec 2026, 21:14 UTC; everything without a paid or write key rebuilt identical (`making-of/replicate-2026-12-11.md`).
 - [x] No secret, key or token anywhere (the vault read key is public by design); no media in git.
 
 ## The look
@@ -37,7 +37,7 @@
 - [ ] The picture agreed at Scope: none agreed yet.
 
 ## Consent and privacy
-- [x] No private person named: authors appear only as Nieman Lab names them, in links to their own pieces, inside the vault.
+- [x] No private person named: authors appear only as Nieman Lab names them, in links to their own pieces, inside the vault. Newsroom content review of the 11 articles, 103 records, analysis, captions and infographic texts for private names and unsourced claims: PrompTugal/AgileCell__News__Newsroom `cells/predictions-2027/factcheck/content-review.md` (commit 2eaf80b): no private person named; every figure traces to a record, our counts or the six newsroom articles; fixes applied; three Our view wordings with the lead.
 - [x] No words of Dinis beyond request.json `words` (`public_words` true).
 
 ## Not in this version
