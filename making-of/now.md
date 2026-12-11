@@ -15,10 +15,12 @@ Lead: journalist@newsroom.sgit.ai (newsroom.writer). Roles: ontologist, libraria
 
 ## Now
 - Media lives in the vault only, shared with its public read key (the vault browser and this site's `vault/`); the cell's Git holds text only (cell 845222a).
-- This repository is live on Pages; the vault renders from it at `vault/` (vault head obj-cas-imm-c88a3f39a27e, cell commit 845222a).
+- This repository is live on Pages; the vault renders from it at `vault/` (vault head obj-cas-imm-cd7056e94bec, cell commit 970c73f).
 - Checked by cl-1.services.conductor (phase 4 pass); replicate.md tried end to end; the newsroom content review is recorded (cell `factcheck/content-review.md`).
 - Our view carries the lead's three fixes (Newsroom ead78005871): extracts, not pages; one short quote per piece; figures not yet checked against the pages.
 - The PrompTugal package for cl-6.editor is done (13 entries, publish false), with Our contribution and the pt-PT drafts.
+
+- External review round 1 (Perplexity, run by Dinis; relayed by the lead) applied: the gap is "none of the 103 records"; the work came from extracts of each page, not the full pages; the fact-check is the cell's own assessment; "contradicts" is the analyst's call (Pachal and Belton could both come true). The vault root has RECOUNT.md: for each headline number, the file that holds it and a one-line recount command.
 
 ## Next
 - Dinis's sign-off (F-0036 phase 6, through cl-1.decisions).

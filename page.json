@@ -1,9 +1,9 @@
 {
  "id": "F-0036",
  "title": "Nieman Lab's 2027 predictions, mapped",
- "summary": "103 predictions for journalism in 2027, mapped by an agile cell of AI agents: seven themes, nine contradictions, the evidence behind each, the gap none of them fills, and a public vault (beta) with every record, graph, chart, article and the video.",
+ "summary": "103 predictions for journalism in 2027, mapped from extracts of each page by an agile cell of AI agents: seven themes, nine contradictions, the evidence behind each, the gap none of the 103 records fills, and a public vault (beta) with every record, graph, chart, article and the video.",
  "request_summary": "Dinis Cruz asked for a delivery repository for the newsroom's Predictions 2027 package: a place that holds the materials and renders the vault from them.",
- "result_intro": "**The map.** 103 pieces from Nieman Lab's Predictions for Journalism 2027 sit in **seven themes**: Business models 36, Provenance, trust and proof of human 22, Builders and open models 15, Sceptics and going offline 15, Agents as readers 11, AI must pay 8, the rest 20 (a piece can sit in two). They contradict each other in **nine** places, from meeting audiences where they are against bringing them home, to video podcasts against listening. Seven pieces rest on data, 41 on mixed evidence, 55 on anecdote or opinion; sixteen predictions can be checked in December 2027. **The gap:** no piece in our records proposes that sources own their data and license it themselves.",
+ "result_intro": "**The map.** 103 pieces from Nieman Lab's Predictions for Journalism 2027 sit in **seven themes**: Business models 36, Provenance, trust and proof of human 22, Builders and open models 15, Sceptics and going offline 15, Agents as readers 11, AI must pay 8, the rest 20 (a piece can sit in two). By the analyst's call, they contradict each other in **nine** places (some pairs, such as Pachal's bots as customers and Belton's owned networks, could both come true), from meeting audiences where they are against bringing them home, to video podcasts against listening. Seven pieces rest on data, 41 on mixed evidence, 55 on anecdote or opinion; sixteen predictions can be checked in December 2027. **The gap:** none of the 103 records proposes that sources own their data and license it themselves.",
  "stage": {
   "href": "https://dev.vault.sgraph.ai/#sgit_public_read_4949ab03345f9a5eaf057b6e34d52bd7147a3e43c21528d0c113bb5b6c67a691%3Awh0vdu7y",
   "label": "Open the vault",
@@ -22,11 +22,11 @@
  ],
  "input_summary": "Nieman Lab's Predictions for Journalism 2027 collection (103 pieces on 11 December 2026), read through the lead's per-page extracts, because niemanlab.org could not be read from the cell's session.",
  "checks_short": "0 high",
- "checks_note": "fact-check vs extracts",
+ "checks_note": "the cell's own check vs extracts",
  "verify": [
   {"what": "103 pieces, one record each", "result": "103 records, 103 extracts, 103 listed", "where": "the vault's data/records, and the cell's factcheck/report.md"},
   {"what": "Seven themes, nine contradictions", "result": "in the analysis files", "where": "the vault's analysis/themes.json and analysis/contradictions.json"},
-  {"what": "No invented figure", "result": "fact-check 0 high against the extracts", "where": "https://github.com/PrompTugal/AgileCell__News__Newsroom/tree/dev/cells/predictions-2027/factcheck"},
+  {"what": "No invented figure", "result": "0 high in the cell's own fact-check against the lead's extracts (not an independent review)", "where": "https://github.com/PrompTugal/AgileCell__News__Newsroom/tree/dev/cells/predictions-2027/factcheck"},
   {"what": "Quotes match the pages", "result": "not yet checked: as extracted", "where": "each record links its original on niemanlab.org"},
   {"what": "The vault can be cloned from this site", "result": "tried locally on 11 Dec 2026", "where": "replicate.md"}
  ],
