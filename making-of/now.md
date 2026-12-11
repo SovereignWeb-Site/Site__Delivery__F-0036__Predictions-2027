@@ -14,7 +14,8 @@ Lead: journalist@newsroom.sgit.ai (newsroom.writer). Roles: ontologist, libraria
 7. Video: 102 s, captions burned in, no voice.
 
 ## Now
-- This repository is live on Pages; the vault renders from it at `vault/` (vault head obj-cas-imm-26cfb1110627, cell commit da215ff).
+- Media lives in the vault only, shared with its public read key (the vault browser and this site's `vault/`); the cell's Git holds text only (cell 845222a).
+- This repository is live on Pages; the vault renders from it at `vault/` (vault head obj-cas-imm-c88a3f39a27e, cell commit 845222a).
 - Checked by cl-1.services.conductor (phase 4 pass); replicate.md tried end to end; the newsroom content review is recorded (cell `factcheck/content-review.md`).
 - Our view carries the lead's three fixes (Newsroom ead78005871): extracts, not pages; one short quote per piece; figures not yet checked against the pages.
 - The PrompTugal package for cl-6.editor is done (13 entries, publish false), with Our contribution and the pt-PT drafts.
