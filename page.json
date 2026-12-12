@@ -43,7 +43,7 @@
  "repository": "https://github.com/SovereignWeb-Site/Site__Delivery__F-0036__Predictions-2027",
  "figures": [
   {"id": "map", "section": "made", "place": "start", "file": "infographics/themes.svg", "narrow": "infographics/themes-narrow.svg", "title": "The map: 103 predictions in seven themes"},
-  {"id": "disagreements-map", "section": "made", "place": "end", "file": "infographics/disagreements.svg", "narrow": "infographics/disagreements-narrow.svg", "title": "Nine disagreements"},
+  {"id": "disagreements-map", "section": "made", "place": "end", "file": "infographics/disagreements.svg", "narrow": "infographics/disagreements-narrow.svg", "narrow_more": "infographics/disagreements-narrow-more.svg", "more_label": "Show all 9", "title": "Nine disagreements"},
   {"id": "team-time", "section": "time", "place": "start", "file": "infographics/team-time.svg", "narrow": "infographics/team-time-narrow.svg", "title": "The team and the time"}
  ]
 }

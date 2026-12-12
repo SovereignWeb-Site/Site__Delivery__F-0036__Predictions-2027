@@ -5,7 +5,8 @@
 // Reads: <vault-clone>/analysis/themes.json, analysis/disagreements.json, data/corpus.json (headlines, links);
 //        <repo-dir>/page-team.json, status.json and `git log` of this repository (the delivery's commits).
 // Writes into <out-dir>: <name>.svg (wide), <name>-narrow.svg (a phone), <name>.json (alt text, caption, the
-// numbers as a table), for name = themes, disagreements, team-time.
+// numbers as a table), for name = themes, disagreements, team-time; and disagreements-narrow-more.svg (design pass 2:
+// the phone shows three disagreements, then the other six under "Show all 9").
 // Rules (the dataviz method): one axis at most; colour carries identity only with a text label beside it
 // (the three disagreement types use the first three slots of the reference palette, validated all-pairs in light
 // and dark); text in text colours; light and dark from prefers-color-scheme in the file, and from the page's
@@ -59,7 +60,9 @@ const write = (name, wide, narrow, meta) => {
   const T = J(VAULT, 'analysis', 'themes.json');
   const corpus = J(VAULT, 'data', 'corpus.json');
   const bySlug = Object.fromEntries(corpus.records.map(r => [r.slug, r]));
-  const themes = [...T.themes].sort((a, b) => b.count - a.count);
+  // largest first, but "The rest" last whatever its size, so the named themes come first (design pass 2, item 4)
+  const isRest = t => t.id === 'the-rest' || /^the rest$/i.test(t.label);
+  const themes = [...T.themes].sort((a, b) => isRest(a) - isRest(b) || b.count - a.count);
   const total = themes.reduce((s, t) => s + t.count, 0);
   const pieces = T.pieces;
   // squarify (Bruls, Huizing, van Wijk) into the rectangle x, y, w, h
@@ -89,18 +92,21 @@ const write = (name, wide, narrow, meta) => {
   const title = `The map: ${pieces} predictions for journalism in 2027 in ${themes.length} themes`;
   const desc = themes.map(t => `${t.label}: ${t.count}`).join('; ') + `. A piece can sit in two themes (${total} places for ${pieces} pieces).`;
   const wide = svg('themes', 'wide', W, H, title, desc, head + tiles);
-  // phone: one column, bar heights proportional to the count
-  const NW = 360, unit = 5.2; let y = 92; const nb = [];
-  const nhead = `<text x="16" y="34" class="th">${esc(`${pieces} predictions, ${themes.length} themes`)}</text>` + lines(wrap(`Height is the number of pieces. A piece can sit in two themes (${total} places).`, NW - 32, 13), 16, 56, 17, 't2');
+  // phone (design pass 2, item 3): horizontal bars, the theme's name above a bar whose length is the count and the
+  // number at its end; seven rows in about 450 px instead of a column of proportional tiles
+  const NW = 360, bx = 16, maxBar = NW - 2 * bx - 44, maxC = Math.max(...themes.map(t => t.count));
+  const nb = []; const nhead = `<text x="16" y="32" class="th">${esc(`${pieces} predictions, ${themes.length} themes`)}</text>` + lines(wrap(`Bar length is the number of pieces. A piece can sit in two themes (${total} places).`, NW - 32, 13), 16, 54, 17, 't2');
+  let y = 54 + wrap(`Bar length is the number of pieces. A piece can sit in two themes (${total} places).`, NW - 32, 13).length * 17 + 14;
   for (const t of themes) {
-    const h = Math.max(46, t.count * unit);
-    nb.push(`<g><rect class="tile" x="16" y="${y.toFixed(1)}" width="${NW - 32}" height="${(h - 2).toFixed(1)}" rx="4"/><text x="30" y="${(y + 30).toFixed(1)}" class="tile-n" style="font-size:24px">${t.count}</text>${lines(wrap(t.label, NW - 110, 16), 82, y + 28, 19, 'tile-t')}</g>`);
-    y += h;
+    const lab = wrap(t.label, NW - 32, 15); const bw = Math.max(4, t.count / maxC * maxBar);
+    nb.push(`<g>${lines(lab, bx, y + 14, 18, 't1')}<rect class="tile" x="${bx}" y="${(y + lab.length * 18 + 2).toFixed(1)}" width="${bw.toFixed(1)}" height="18" rx="3"/><text x="${(bx + bw + 8).toFixed(1)}" y="${(y + lab.length * 18 + 16).toFixed(1)}" class="t1">${t.count}</text></g>`);
+    y += lab.length * 18 + 34;
   }
-  const narrow = svg('themes', 'narrow', NW, Math.ceil(y + 16), title, desc, nhead + nb.join(''));
+  const narrow = svg('themes', 'narrow', NW, Math.ceil(y + 4), title, desc, nhead + nb.join(''));
   write('themes', wide, narrow, {
     alt: title,
-    caption: `The map, drawn from the vault's analysis/themes.json at build time: ${themes.map(t => `${t.label} ${t.count}`).join(', ')}. Open a theme below to see its pieces.`,
+    caption: `Drawn at build time from the vault's analysis/themes.json; the table below holds the same numbers, with what each theme covers.`,
+    lists_title: 'The pieces in each theme',
     table: { caption: 'Pieces per theme', head: ['Theme', 'Pieces', 'What it covers'], rows: themes.map(t => [t.label, String(t.count), clean(t.summary)]) },
     lists: themes.map(t => ({ title: `${t.label} (${t.count})`, items: t.slugs.map(s => bySlug[s]).filter(Boolean).map(r => ({ text: clean(r.headline), href: r.url })) })),
   });
@@ -130,20 +136,23 @@ const write = (name, wide, narrow, meta) => {
   const title = `${ds.length} disagreements between the pieces: ${order.map(k => `${count[k]} ${k}`).join(', ')}`;
   const desc = ds.map(d => `${clean(d.title)} (${d.type}): ${clean(d.a.position)} ${d.a.slugs.length} pieces, against: ${clean(d.b.position)} ${d.b.slugs.length} pieces.`).join(' ');
   const wide = svg('disagreements', 'wide', W, Math.ceil(y), title, desc, head + rows.join(''));
-  // phone: stacked, one position above the line and one below
-  const NW = 360; let ny = 40; const nr = [];
-  const nhead = `<text x="16" y="${ny}" class="th">${esc(`${ds.length} disagreements`)}</text>` + order.map((k, i) => `<g class="k-${k}"><circle class="kd" cx="24" cy="${ny + 24 + i * 20}" r="6"/><text x="38" y="${ny + 28 + i * 20}" class="t2">${esc(`${k} (${count[k]})`)}</text></g>`).join('');
-  ny += 100;
-  for (const d of ds) {
+  // phone: stacked, one position above the line and one below. Design pass 2, item 5: the first three, with the legend
+  // and the counts at the top; the other six are a second file the page shows under "Show all 9" (<details>)
+  const NW = 360, FIRST = 3;
+  const rowsN = (list, ny) => { const nr = []; for (const d of list) {
     const t = wrap(clean(d.title), NW - 32, 15), a = wrap(clean(d.a.position), NW - 56, 14), b = wrap(clean(d.b.position), NW - 56, 14);
     const na = d.a.slugs.length, nb_ = d.b.slugs.length; let g = `<g class="k-${d.type}"><line class="grid" x1="16" y1="${ny - 22}" x2="${NW - 16}" y2="${ny - 22}"/>`;
     g += lines(t, 16, ny, 19, 't1'); ny += t.length * 19 + 2; g += `<text x="16" y="${ny}" class="kt">${esc(d.type.toUpperCase())}</text>`; ny += 22;
-    const ya = ny; g += lines(a, 48, ny + 4, 18, 'tp') + `<text x="48" y="${ny + 4 + a.length * 18}" class="t2">${na} piece${na === 1 ? '' : 's'}</text>`; ny += a.length * 18 + 30;
-    const yb = ny; g += lines(b, 48, ny + 4, 18, 'tp') + `<text x="48" y="${ny + 4 + b.length * 18}" class="t2">${nb_} piece${nb_ === 1 ? '' : 's'}</text>`; ny += b.length * 18 + 22;
+    const ya = ny; g += lines(a, 48, ny + 4, 18, 'tp') + `<text x="48" y="${ny + 4 + a.length * 18}" class="t2">${na} piece${na === 1 ? '' : 's'}</text>`; ny += a.length * 18 + 26;
+    const yb = ny; g += lines(b, 48, ny + 4, 18, 'tp') + `<text x="48" y="${ny + 4 + b.length * 18}" class="t2">${nb_} piece${nb_ === 1 ? '' : 's'}</text>`; ny += b.length * 18 + 18;
     g += `<line class="kl" x1="26" y1="${ya}" x2="26" y2="${yb}"/><circle class="kd" cx="26" cy="${ya}" r="${r(na).toFixed(1)}"/><circle class="kd" cx="26" cy="${yb}" r="${r(nb_).toFixed(1)}"/></g>`;
-    nr.push(g); ny += 30;
-  }
-  const narrow = svg('disagreements', 'narrow', NW, Math.ceil(ny - 10), title, desc, nhead + nr.join(''));
+    nr.push(g); ny += 24;
+  } return { body: nr.join(''), y: ny }; };
+  const nhead = `<text x="16" y="40" class="th">${esc(`${ds.length} disagreements`)}</text>` + order.map((k, i) => `<g class="k-${k}"><circle class="kd" cx="24" cy="${64 + i * 20}" r="6"/><text x="38" y="${68 + i * 20}" class="t2">${esc(`${k} (${count[k]})`)}</text></g>`).join('');
+  const first = rowsN(ds.slice(0, FIRST), 140), more = rowsN(ds.slice(FIRST), 40);
+  const narrow = svg('disagreements', 'narrow', NW, Math.ceil(first.y - 10), `${title}; the first ${FIRST}`, ds.slice(0, FIRST).map(d => `${clean(d.title)} (${d.type}): ${clean(d.a.position)} ${d.a.slugs.length} pieces, against: ${clean(d.b.position)} ${d.b.slugs.length} pieces.`).join(' '), nhead + first.body);
+  const narrowMore = svg('disagreements', 'narrow-more', NW, Math.ceil(more.y - 10), `The other ${ds.length - FIRST} disagreements, ${FIRST + 1} to ${ds.length}`, ds.slice(FIRST).map(d => `${clean(d.title)} (${d.type}): ${clean(d.a.position)} ${d.a.slugs.length} pieces, against: ${clean(d.b.position)} ${d.b.slugs.length} pieces.`).join(' '), more.body);
+  fs.writeFileSync(path.join(OUT, 'disagreements-narrow-more.svg'), narrowMore);
   write('disagreements', wide, narrow, {
     alt: title,
     caption: `Drawn from the vault's analysis/disagreements.json at build time. Each line joins two positions; a dot's size is the number of pieces on that side. The type is the analyst's call: ${order.map(k => `${k}, ${types[k]}`).join('; ')}.`,
@@ -161,10 +170,25 @@ const write = (name, wide, narrow, meta) => {
     commits = execFileSync('git', ['-C', REPO, 'log', '--reverse', '--format=%cI%x09%h%x09%an%x09%s'], { encoding: 'utf8' }).trim().split('\n').filter(Boolean)
       .map(l => { const [at, h, an, s] = l.split('\t'); return { at: Date.parse(at), iso: at, h, bot: /\[bot\]$/.test(an), s: s.replace(/^F-\d+:\s*/, '') }; });
   } catch { console.warn('infographics: no git history, so the time line shows the request only'); }
-  const short = s => { let t = s.split(/;|\s\(/)[0]; if (t.length > 46) t = t.slice(0, 46).replace(/\s+\S*$/, '') + '…'; return t; };
-  const evs = [...(req ? [{ at: Date.parse(req.at.replace(/Z?$/, 'Z')), iso: req.at, label: 'Request filed', kind: 'req' }] : []),
-    ...commits.map(c => ({ at: c.at, iso: c.iso, label: c.bot ? `${short(c.s)} (the Factory)` : short(c.s), full: c.s, kind: c.bot ? 'bot' : 'cell', h: c.h }))].sort((a, b) => a.at - b.at);
-  const t0 = evs.length ? evs[0].at : Date.now(), t1 = evs.length ? evs[evs.length - 1].at : t0 + 1;
+  // Design pass 2, item 6: the chart shows the milestones a reader cares about, each written whole (no "..."); every
+  // commit stays in the table folded under "Every step". A milestone is the first commit whose subject matches, except
+  // the design pass, which is the latest one.
+  const MILESTONES = [
+    [/^the delivery:/i, 'First full draft: the page, the record and the build', 'first'],
+    [/review round 1/i, 'Review round 1 on the page', 'first'],
+    [/final for sign-off/i, 'Final for sign-off', 'first'],
+    [/plain copy/i, 'Plain copy of the vault for reviewers without sgit', 'first'],
+    [/design pass (\d+)/i, m => `Design pass ${m[1]}`, 'last'],
+  ];
+  const all = [...(req ? [{ at: Date.parse(req.at.replace(/Z?$/, 'Z')), iso: req.at, label: 'Request filed', kind: 'req' }] : []),
+    ...commits.map(c => ({ at: c.at, iso: c.iso, label: c.s, full: c.s, kind: c.bot ? 'bot' : 'cell', h: c.h }))].sort((a, b) => a.at - b.at);
+  const evs = [...(req ? [all.find(e => e.kind === 'req')] : [])];
+  for (const [re, lab, which] of MILESTONES) {
+    const hits = commits.filter(c => !c.bot && re.test(c.s)); const c = which === 'last' ? hits[hits.length - 1] : hits[0];
+    if (c) evs.push({ at: c.at, iso: c.iso, label: typeof lab === 'function' ? lab(c.s.match(re)) : lab, full: c.s, kind: 'cell', h: c.h });
+  }
+  evs.sort((a, b) => a.at - b.at);
+  const t0 = evs.length ? evs[0].at : Date.now(), t1 = all.length ? all[all.length - 1].at : t0 + 1;
   const hhmm = t => new Date(t).toISOString().slice(11, 16);
   const dayHour = t => { const d = new Date(t); return `${d.getUTCDate()} Dec ${hhmm(t)}`; };
   const span = Math.max(1, t1 - t0); const hrs = (span / 3600000);
@@ -205,8 +229,9 @@ const write = (name, wide, narrow, meta) => {
   const narrow = svg('team-time', 'narrow', NW, Math.ceil(y), title, desc, parts.join(''));
   write('team-time', wide, narrow, {
     alt: title,
-    caption: `Drawn at build time from page-team.json, status.json and this repository's commits. The cell's own work before the request is in the cell's repository; the time from brief to sign-off is filled in when it is signed off.`,
-    table: { caption: 'From request to today', head: ['When (UTC)', 'What', 'Commit'], rows: evs.map(e => [dayHour(e.at), e.full || e.label, e.h || '']) },
+    caption: `The milestones, drawn at build time from page-team.json, status.json and this repository's commits; every commit is under Every step. The cell's work before the request is in the cell's repository.`,
+    table_summary: `Every step (${all.length}: the request and each commit)`,
+    table: { caption: 'Every step from request to today', head: ['When (UTC)', 'What', 'Commit'], rows: all.map(e => [dayHour(e.at), e.full || e.label, e.h || '']) },
   });
 }
 console.log(`infographics: themes, disagreements, team-time (wide and narrow SVG) into ${OUT}`);

@@ -21,7 +21,7 @@
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 .skip{position:absolute;left:-999px}.skip:focus{left:1rem;top:1rem;background:var(--card);padding:.4rem .7rem;z-index:20}
-main,footer{max-width:var(--wrap);margin:0 auto;padding:0 16px}
+main{display:block}.main-in,footer{max-width:var(--wrap);margin:0 auto;padding:0 16px}
 body>header{max-width:none;margin:0;padding:0}
 a{color:var(--link);overflow-wrap:anywhere;text-underline-offset:.15em}
 a:focus-visible,summary:focus-visible,nav.sections:focus-visible,.table:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
@@ -74,7 +74,7 @@ dl.glance dd small{display:block;font-size:.8rem;font-weight:500;color:var(--mut
 .status.s-delivered,.status.s-signed,.status.s-signed-off{color:var(--done)}.status.s-failed{color:var(--fail)}
 
 /* sections */
-main{padding-bottom:2.5rem}
+.main-in{padding-bottom:2.5rem}
 section,figure.viz{scroll-margin-top:calc(var(--top) + .5rem)}
 section{border-top:1px solid var(--line);padding:1.8rem 0 .8rem}
 section>h2::before{content:attr(data-n);display:block;font:600 .75rem/1 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;letter-spacing:.14em;color:var(--muted);margin-bottom:.45rem}
@@ -117,7 +117,8 @@ ul.made{columns:2 20rem;padding-left:1.2rem}ul.made li{break-inside:avoid;margin
 th,td{border:1px solid var(--line);padding:.45rem .6rem;vertical-align:top;text-align:left}th{background:var(--card);font-size:.85rem}
 code{font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--code);padding:.08em .3em;border-radius:4px;overflow-wrap:anywhere}
 pre{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:.9rem 1rem;overflow-x:auto;font-size:.88rem;line-height:1.5;max-width:100%}
-pre code{background:none;padding:0}pre.prompt{white-space:pre-wrap;overflow-wrap:anywhere}
+pre code{background:none;padding:0}pre[tabindex]:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.viz-more{margin:.4rem 0}.viz-more>summary{font-weight:700;cursor:pointer;padding:.5rem 0}pre.prompt{white-space:pre-wrap;overflow-wrap:anywhere}
 details{border:1px solid var(--line);border-radius:var(--radius);background:var(--card);padding:.55rem .95rem;margin:.6rem 0;max-width:100%}
 summary{cursor:pointer;font-weight:700;overflow-wrap:anywhere}details[open] summary{margin-bottom:.5rem}
 dl.facts{display:grid;grid-template-columns:max-content 1fr;gap:.3rem 1rem;max-width:46rem}dl.facts dt{font-weight:700;color:var(--muted)}dl.facts dd{margin:0;overflow-wrap:anywhere}
@@ -141,6 +142,8 @@ footer{border-top:1px solid var(--line);padding-top:1rem;padding-bottom:2rem;col
 .stage .play{background:none;border:0;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;margin:1rem 0 0;max-width:56rem;color:#d4d1e4}
 .stage .play span{max-width:44rem}
 .btn{background:var(--accent);color:#fff!important}
+/* design pass 2: white on the dark theme's light magenta fails contrast (axe), so the button keeps the deeper magenta */
+@media (prefers-color-scheme:dark){.btn{background:#a3168f}}
 .stage .banner{background:rgba(0,0,0,.5);color:#fff;border-color:#ffbf47}.stage .banner strong{color:#ffbf47}
 /* ---- the facts strip: the same six facts on every delivery, each a link down to its section */
 .strip-wrap{max-width:var(--wrap);margin:-1.2rem auto 0;padding:0 16px;position:relative}
@@ -192,7 +195,10 @@ figure.viz svg{display:block;width:100%;height:auto;border:1px solid var(--line)
 .viz-narrow{display:none}
 @media (max-width:700px){.viz-wide:not(.only){display:none}.viz-narrow{display:block}}
 .viz-lists{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr));gap:0 .8rem;margin:.6rem 0}
-.viz-lists details{margin:.3rem 0}.viz-lists ul{padding-left:1.1rem;font-size:.92rem}.viz-lists li{margin:.25rem 0}
+.viz-lists details{margin:.3rem 0}.viz-lists-all>.viz-lists{margin:.2rem 0 0}
+/* design pass 2: a phone page about a quarter shorter; body text one step smaller below 600 px */
+@media (max-width:600px){body{font-size:16px}table{font-size:.88rem}th,td{padding:.4rem .5rem}}
+.viz-lists ul{padding-left:1.1rem;font-size:.92rem}.viz-lists li{margin:.25rem 0}
 svg.viz-svg text{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 svg.viz-svg .bg{fill:var(--card)}
 svg.viz-svg .th{fill:var(--fg);font-size:17px;font-weight:700}svg.viz-svg .t1{fill:var(--fg);font-size:15px;font-weight:600}

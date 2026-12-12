@@ -55,6 +55,7 @@ function inline(t) {
     .replace(/(^|[\s(])(https?:\/\/[^\s)<]+[^\s)<.,;:])/g, '$1<a href="$2">$2</a>');
   return t.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${esc(codes[+i])}</code>`);
 }
+let preN = 0; // numbers the code blocks, so each scrolling region has its own label (axe landmark-unique)
 function markdown(md, shift = 1) {
   if (!md) return '';
   const lines = md.replace(/\r/g, '').split('\n'); const out = []; let i = 0;
@@ -63,7 +64,7 @@ function markdown(md, shift = 1) {
     const l = lines[i];
     if (/^\s*$/.test(l)) { i++; continue; }
     if (/^\s*(-{3,}|\*{3,})\s*$/.test(l)) { out.push('<hr>'); i++; continue; }
-    if (/^```/.test(l)) { const buf = []; i++; while (i < lines.length && !/^```/.test(lines[i])) buf.push(lines[i++]); i++; out.push(`<pre><code>${esc(buf.join('\n'))}</code></pre>`); continue; }
+    if (/^```/.test(l)) { const buf = []; i++; while (i < lines.length && !/^```/.test(lines[i])) buf.push(lines[i++]); i++; out.push(`<pre tabindex="0" role="region" aria-label="Code block ${++preN}; scroll sideways on a small screen"><code>${esc(buf.join('\n'))}</code></pre>`); continue; }
     const h = l.match(/^(#{1,6})\s+(.*)$/);
     if (h) { const n = Math.min(6, h[1].length + shift); out.push(`<h${n}>${inline(h[2])}</h${n}>`); i++; continue; }
     if (isTable(l) && i + 1 < lines.length && /^\s*\|[\s:|-]+\|\s*$/.test(lines[i + 1])) {
@@ -183,10 +184,10 @@ function guard(md, file) {
 // timeline and history text may carry a person's words: withhold the quotation itself, not only its marks
 const guardWords = t => (publicWords || PREVIEW || !quoted(t)) ? t : t.replace(QUOTED, q => q.replace(/^["\u201c]|["\u201d]$/g, '').trim().split(/\s+/).length >= 3 ? '(words kept with the delivery)' : q);
 const guardText = t => (publicWords || PREVIEW || !quoted(t)) ? t : t.replace(QUOTED, q => q.replace(/^["“]|["”]$/g, '').trim().split(/\s+/).length >= 3 ? q.replace(/["“”]/g, '') : q);
-function long(md) {
+function long(md, force = false) {
   if (!md) return '';
   md = md.replace(/^#\s.*\n/, '');
-  if (md.length < 6000) return markdown(md, 1);
+  if (md.length < 6000 && !force) return markdown(md, 1);
   const parts = md.split(/\n(?=## )/);
   return parts.map(part => {
     const m = part.match(/^## (.*)\n([\s\S]*)$/);
@@ -210,10 +211,12 @@ function figure(f) {
   const metaP = path.join(SRC, f.file.replace(/\.svg$/, '.json')); const m = fs.existsSync(metaP) ? JSON.parse(fs.readFileSync(metaP, 'utf8')) : {};
   const pub = copy(f.file, f.file); if (f.narrow && fs.existsSync(path.join(SRC, f.narrow))) copy(f.narrow, f.narrow);
   const narrow = f.narrow && fs.existsSync(path.join(SRC, f.narrow));
+  // narrow_more (design pass 2, item 5): the rest of a long phone chart, folded under more_label (<details>, no script)
+  const more = narrow && f.narrow_more && fs.existsSync(path.join(SRC, f.narrow_more)); if (more) copy(f.narrow_more, f.narrow_more);
   const t = m.table;
-  const table = t ? `<details><summary>The numbers behind the chart</summary><div class="table" tabindex="0" role="region" aria-label="${esc(t.caption || f.title || 'The numbers')}"><table><thead><tr>${t.head.map(h => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>` : '';
-  const lists = (m.lists || []).length ? `<div class="viz-lists">${m.lists.map(l => `<details><summary>${esc(l.title)}</summary><ul>${l.items.map(i => `<li>${i.href ? `<a href="${esc(i.href)}">${esc(i.text)}</a>` : esc(i.text)}</li>`).join('')}</ul></details>`).join('')}</div>` : '';
-  return `<figure class="viz" id="${id}">${f.title ? `<h3>${esc(f.title)}</h3>` : ''}<div class="viz-wide${narrow ? '' : ' only'}">${inlineSvg(f.file, 'w')}</div>${narrow ? `<div class="viz-narrow">${inlineSvg(f.narrow, 'n')}</div>` : ''}
+  const table = t ? `<details><summary>${esc(m.table_summary || 'The numbers behind the chart')}</summary><div class="table" tabindex="0" role="region" aria-label="${esc(t.caption || f.title || 'The numbers')}"><table><thead><tr>${t.head.map(h => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>` : '';
+  const lists = (m.lists || []).length ? `<details class="viz-lists-all"><summary>${esc(m.lists_title || 'The lists behind the chart')} (${m.lists.length})</summary><div class="viz-lists">${m.lists.map(l => `<details><summary>${esc(l.title)}</summary><ul>${l.items.map(i => `<li>${i.href ? `<a href="${esc(i.href)}">${esc(i.text)}</a>` : esc(i.text)}</li>`).join('')}</ul></details>`).join('')}</div></details>` : ''; // design pass 2: one fold for all the lists, for a shorter phone page
+  return `<figure class="viz" id="${id}">${f.title ? `<h3>${esc(f.title)}</h3>` : ''}<div class="viz-wide${narrow ? '' : ' only'}">${inlineSvg(f.file, 'w')}</div>${narrow ? `<div class="viz-narrow">${inlineSvg(f.narrow, 'n')}${more ? `<details class="viz-more"><summary>${esc(f.more_label || 'Show all')}</summary>${inlineSvg(f.narrow_more, 'n')}</details>` : ''}</div>` : ''}
 <figcaption>${inline(m.caption || '')} <a href="${esc(pub)}">The chart as an SVG file</a>.</figcaption>${lists}${table}</figure>`;
 }
 const figs = (sec, where) => ((FIG[sec] || {})[where] || []).map(figure).join('\n');
@@ -278,27 +281,12 @@ ${hist ? `<ol class="timeline states">${hist}</ol>` : ''}
 ${steps}
 ${signoff ? `<p class="ok">Signed off by ${esc(signoff.signed_by)}${signoff.words ? `: “${inline(signoff.words)}”` : '.'}</p>${signoff.source ? `<p class="meta">Source: ${inline(signoff.source)}${signoff.commit ? `, commit <code>${esc(signoff.commit)}</code>` : ''}</p>` : ''}` : ''}`);
 
-// 4. The team: agents as lights (a still slice of the city), then the plain list
+// 4. The team: the plain list. (The agents-as-lights figure was dropped in design pass 2, item 7: on a phone its labels
+// were about 7 px, and the list below already names every agent.)
 let teamHtml = '';
 if (team && (team.agents || []).length) {
   const ag = [...team.agents].sort((a, b) => (b.agent === team.lead) - (a.agent === team.lead));
-  const cells = team.cells || [...new Set(ag.map(a => a.cell).filter(Boolean))];
-  // the lights: one district per cell, one light per agent sized by its commits, hand-overs as arcs
-  const W = 960, Hh = 260, pos = {};
-  const cw = W / Math.max(1, cells.length);
-  cells.forEach((c, ci) => {
-    const inC = ag.filter(a => (a.cell || cells[0]) === c);
-    const cols = Math.max(1, Math.ceil(Math.sqrt(inC.length * 1.8)));
-    inC.forEach((a, k) => { pos[a.agent] = [ci * cw + cw / 2 + ((k % cols) - (cols - 1) / 2) * 46, 120 + (Math.floor(k / cols) - (Math.ceil(inC.length / cols) - 1) / 2) * 46]; });
-  });
-  const maxC = Math.max(1, ...ag.map(a => a.commits || 0));
-  const svg = `<svg class="lights" viewBox="0 0 ${W} ${Hh}" role="img" aria-labelledby="lights-t"><title id="lights-t">${ag.length} agents as lights, one per agent, grouped by cell (${cells.map(esc).join(', ')}); a bigger light made more signed commits${(team.handovers || []).length ? '; arcs are hand-overs' : ''}.</title>
-${cells.map((c, ci) => `<rect x="${ci * cw + 8}" y="16" width="${cw - 16}" height="${Hh - 32}" rx="18" class="district"/><text x="${ci * cw + 24}" y="44" class="dlabel">${esc(c)}</text>`).join('')}
-${(team.handovers || []).filter(([a, b]) => pos[a] && pos[b]).map(([a, b]) => { const [x1, y1] = pos[a], [x2, y2] = pos[b]; return `<path class="arc" d="M${x1} ${y1} Q${(x1 + x2) / 2} ${Math.min(y1, y2) - 60} ${x2} ${y2}"/>`; }).join('')}
-${ag.map(a => { const [x, y] = pos[a.agent]; const r = 6 + 10 * Math.sqrt((a.commits || 0) / maxC); return `<circle cx="${x}" cy="${y}" r="${(r * 2.2).toFixed(1)}" class="halo"/><circle cx="${x}" cy="${y}" r="${r.toFixed(1)}" class="light${a.agent === team.lead ? ' lead' : ''}"/>`; }).join('')}
-</svg>`;
   teamHtml = `<p>The agents that made it.${team.all_signed ? ' Every commit is signed with the agent’s own key.' : ''}</p>
-<figure class="city">${svg}</figure>
 <div class="table" tabindex="0" role="region" aria-label="The agents, their roles and sessions"><table><thead><tr><th scope="col">Agent</th><th scope="col">Role</th><th scope="col">Commits</th><th scope="col">Session</th></tr></thead><tbody>${ag.map(a => `<tr><td><code>${esc(a.agent)}</code>${a.agent === team.lead ? ' <span class="tag">lead</span>' : ''}</td><td>${inline(a.role || '')}</td><td>${a.commits === undefined || a.commits === null ? '<span class="meta">not recorded</span>' : esc(a.commits)}</td><td>${a.session ? `<a href="${esc(a.session)}">session</a>` : '<span class="meta">not recorded</span>'}</td></tr>`).join('')}</tbody></table></div>
 <p class="meta">Each session is where that agent did the work; its link is kept as the record, and may need access to open.</p>
 <p class="meta">${team.people ? `People: ${esc(team.people)}.` : signoff ? 'One person asked and signed off.' : 'One person asked.'}${team.source ? ` Source: ${inline(team.source)}` : ''}</p>`;
@@ -334,12 +322,16 @@ ${posted && posted.length ? `<ul class="posted">${posted.map(p => `<li><strong>$
 // 8. How it was made: the flow, every prompt, everything made on the way, how to make it again, and the story
 let how = `<p>Every prompt, model and run, and what was rejected on the way.</p>`;
 if (d.views) how += `<div class="play views">${d.views.href && d.views.live ? `<a class="btn" href="${esc(d.views.href)}">${esc(d.views.label)}</a>` : `<strong>${esc(d.views.label)}</strong>`}<p>${inline(d.views.note || '')}</p></div>`;
-if (read('flow.md')) how += `<h3>The flow</h3>\n${long(guard(read('flow.md'), 'flow.md').replace(/^#\s.*\n/, ''))}`;
+// design pass 2, item 6: a "## Steps ..." part of flow.md lists commits, not milestones: it is folded under "Every step"
+const foldSteps = md => md.split(/\n(?=## )/).map(part => { const m = part.match(/^## (Steps\b.*)\n([\s\S]*)$/); return m ? `\u0001${m[1]}\u0002${m[2]}` : part; });
+if (read('flow.md')) how += `<h3>The flow</h3>\n` + foldSteps(guard(read('flow.md'), 'flow.md').replace(/^#\s.*\n/, '')).map(p => p.startsWith('\u0001')
+  ? (([h, b]) => `<details><summary>Every step</summary><p class="meta">${inline(h.replace(/^Steps\s*/, '').replace(/^\((.*)\)$/, '$1'))}</p>${markdown(b, 1)}</details>`)(p.slice(1).split('\u0002'))
+  : long(p)).join('\n');
 const pdir = path.join(SRC, 'prompts');
 if (fs.existsSync(pdir)) {
   const ps = fs.readdirSync(pdir).filter(f => !f.startsWith('.')).sort();
   how += `<h3>Every prompt</h3>\n` + (!showMedia ? `<p>${ps.length} prompt file${ps.length === 1 ? '' : 's'}, kept verbatim with the delivery until it is signed off:</p>\n<ul>${ps.map(f => `<li><code>${esc(f)}</code></li>`).join('')}</ul>`
-    : `<p>${ps.length} prompt file${ps.length === 1 ? '' : 's'}, exactly as used.</p>\n` + ps.map(f => { const to = copy(path.join('prompts', f)); const t = fs.readFileSync(path.join(pdir, f), 'utf8'); return `<details><summary>${esc(f)}</summary><pre class="prompt">${esc(t.length > 60000 ? t.slice(0, 60000) + '\n[cut here: see the file]' : t)}</pre><p><a href="${to}">The file</a></p></details>`; }).join('\n'));
+    : `<p>${ps.length} prompt file${ps.length === 1 ? '' : 's'}, exactly as used.</p>\n` + ps.map(f => { const to = copy(path.join('prompts', f)); const t = fs.readFileSync(path.join(pdir, f), 'utf8'); return `<details><summary>${esc(f)}</summary><pre class="prompt" tabindex="0" role="region" aria-label="${esc(f)}, the prompt in full">${esc(t.length > 60000 ? t.slice(0, 60000) + '\n[cut here: see the file]' : t)}</pre><p><a href="${to}">The file</a></p></details>`; }).join('\n'));
 }
 const odir = path.join(SRC, 'outputs');
 if (fs.existsSync(odir)) {
@@ -347,7 +339,10 @@ if (fs.existsSync(odir)) {
   for (const o of os_) { const p = path.join(odir, o); if (fs.statSync(p).isDirectory()) { const inside = fs.readdirSync(p); if (!inside.length || inside.every(x => x === 'REJECTED.txt')) console.warn(`warning: outputs/${o} holds no output: the page says everything made on the way is kept`); } }
   how += `<h3>Everything made on the way</h3>\n<details><summary>${os_.length} intermediate output${os_.length === 1 ? '' : 's'}, rejected ones included</summary><ul class="cols">${os_.map(f => `<li><code>${esc(f)}</code>${fs.existsSync(path.join(odir, f, 'REJECTED.txt')) ? ' <span class="meta">Rejected</span>' : ''}</li>`).join('')}</ul></details>`;
 }
-if (read('replicate.md')) how += `<h3>How to make it again</h3>\n${long(guard(read('replicate.md'), 'replicate.md').replace(/^#\s.*\n/, ''))}`;
+// design pass 2: how to make it again shows its opening; its further parts (rebuilding the site, cloning, what was
+// tried) are folded under one summary that names them, as technical detail (pass 1, technical detail folded away)
+if (read('replicate.md')) { const rep = guard(read('replicate.md'), 'replicate.md').replace(/^#\s.*\n/, ''); const [intro, ...more] = rep.split(/\n(?=## )/);
+  how += `<h3>How to make it again</h3>\n${long(intro, rep.length >= 6000)}${more.length ? `\n<details><summary>${more.map(p => inline(p.match(/^## (.*)/)[1])).join('; ')}</summary>${long(more.join('\n'), rep.length >= 6000)}</details>` : ''}`; }
 if (makingOf) how += `<h3>The story</h3>\n<details><summary>How this delivery was made, told by the agent who followed it</summary>${long(guard(makingOf, 'making-of.md'))}</details>`;
 section('how', 'How it was made', how);
 
@@ -359,7 +354,7 @@ const facts = [
   ['team', 'Team', nAgents ? `${nAgents} agents${team.cells ? `<small>${team.cells.length} cell${team.cells.length === 1 ? '' : 's'}</small>` : ''}` : 'not recorded'],
   ['cost', 'Cost', models ? (models.strip_cost ? `${esc(models.strip_cost)}${models.strip_cost_note ? `<small>${esc(models.strip_cost_note)}</small>` : ''}` : models.total_cost_usd !== undefined ? `US$ ${Number(models.total_cost_usd).toFixed(2)}` : 'not recorded') : 'not recorded'],
   ['checks', 'Checks', d.checks_short ? `${esc(d.checks_short)}${d.checks_note ? `<small>${esc(d.checks_note)}</small>` : ''}` : 'none yet'],
-  ['posted', 'Posted', posted && posted.length ? [...new Set(posted.map(p => p.where))].map(esc).join(', ') : 'not posted'],
+  ['posted', 'Posted', posted && posted.length ? [...new Set(posted.map(p => p.where))].map(esc).join(', ') : signoff ? 'Not yet' : 'Not yet<small>after sign-off</small>'],
 ];
 const strip = `<dl class="facts-strip" aria-label="The facts">${facts.map(([k, l, v]) => `<div class="f-${k}"><dt>${l}</dt><dd${String(v).split('<small>')[0].length > 28 ? ' class="long"' : ''}><a href="#${k}">${v}</a></dd></div>`).join('')}</dl>`;
 
@@ -424,12 +419,14 @@ ${PREVIEW ? '<meta name="robots" content="noindex, nofollow">\n' : ''}<title>${e
 <body>
 <a class="skip" href="#main">Skip to the content</a>
 ${topHtml}
+<main id="main">
 ${stageHtml}
 <div class="strip-wrap">${strip}
 ${bannerHtml}</div>
-<main id="main">
+<div class="main-in">
 ${S.join('\n')}
 <p class="contact">Want one like this? <a href="mailto:agent@riskmandate.ai">Contact us</a>.</p>
+</div>
 </main>
 <footer>
 <p><strong>${esc(id)}</strong>: ${esc(title)}.${d.repository ? ` <a href="${esc(d.repository)}">The repository</a>.` : ''}${d.factory_url ? ` <a href="${esc(d.factory_url)}">The Factory's index</a>.` : ''}</p>
