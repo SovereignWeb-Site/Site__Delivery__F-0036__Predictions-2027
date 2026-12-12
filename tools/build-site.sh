@@ -5,7 +5,8 @@
 # page is built into _site/ and checked. Media and prompts in full appear only once the delivery is signed off.
 #   bash tools/build-site.sh            -> _site/
 # F-0036 adds one step after the template's build and check (lines up to `check.mjs` are the template's, unchanged):
-# the vault is cloned read-only, published as static files and copied into _site/vault/ (see the end of this file).
+# the vault is cloned read-only, published as static files and copied into _site/vault/, and its public files are
+# copied unencrypted into _site/plain/ with the signed manifest and a zip (tools/plain_copy.py; see the end of this file).
 #   SKIP_VAULT=1 bash tools/build-site.sh   -> the page only, without the vault
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -66,3 +67,11 @@ open(os.path.join(out, ".nojekyll"), "w").close()
 size = sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(out) for f in fs)
 print(f"vault: {m['vault_id']} head {m['head']}, {len(m['objects'])} objects, {size / 1e6:.1f} MB into _site/vault/")
 PY
+
+# ---- F-0036: a plain, unencrypted copy of the vault's public files in _site/plain/ (Dinis, 12 Dec 2026), from the same
+# read-only clone: data/, analysis/, RECOUNT.md, reviews/, build/ and README.md, the cell's signed manifest
+# (manifests/, a verbatim copy from cell commit e5416af) as manifest.sha256, a zip of both, and index.html with every
+# file's size, sha256 and whether it matches the manifest. The build fails if anything key-like is in the copy.
+PLAIN_MANIFEST="${PLAIN_MANIFEST:-manifests/vault-wh0vdu7y-obj-cas-imm-1d0cd084cb58.sha256}"
+PLAIN_MANIFEST_COMMIT="${PLAIN_MANIFEST_COMMIT:-e5416afd4f4f8cd2f7eef1306b8e2577042f7503}"
+python3 -I tools/plain_copy.py "$V/vault" "$PWD/_site" "$PLAIN_MANIFEST" "$VAULT_READ_KEY" "$PLAIN_MANIFEST_COMMIT"

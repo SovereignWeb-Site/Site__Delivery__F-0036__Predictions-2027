@@ -7,7 +7,7 @@
  "stage": {
   "href": "https://dev.vault.sgraph.ai/#sgit_public_read_4949ab03345f9a5eaf057b6e34d52bd7147a3e43c21528d0c113bb5b6c67a691%3Awh0vdu7y",
   "label": "Open the vault",
-  "note": "Open the vault (beta) in the [vault browser](https://dev.vault.sgraph.ai/#sgit_public_read_4949ab03345f9a5eaf057b6e34d52bd7147a3e43c21528d0c113bb5b6c67a691%3Awh0vdu7y), or from [this site's own copy](https://sovereignweb-site.github.io/Site__Delivery__F-0036__Predictions-2027/vault/) (the `./vault/` folder), which anyone can clone: `sgit clone sgit_public_read_4949ab03345f9a5eaf057b6e34d52bd7147a3e43c21528d0c113bb5b6c67a691:wh0vdu7y predictions-2027 --transport static --base-url https://sovereignweb-site.github.io/Site__Delivery__F-0036__Predictions-2027/vault`. The read key is public by design."
+  "note": "Open the vault (beta) in the [vault browser](https://dev.vault.sgraph.ai/#sgit_public_read_4949ab03345f9a5eaf057b6e34d52bd7147a3e43c21528d0c113bb5b6c67a691%3Awh0vdu7y), or from [this site's own copy](https://sovereignweb-site.github.io/Site__Delivery__F-0036__Predictions-2027/vault/) (the `./vault/` folder), which anyone can clone: `sgit clone sgit_public_read_4949ab03345f9a5eaf057b6e34d52bd7147a3e43c21528d0c113bb5b6c67a691:wh0vdu7y predictions-2027 --transport static --base-url https://sovereignweb-site.github.io/Site__Delivery__F-0036__Predictions-2027/vault`. The read key is public by design. [Read the data without sgit (plain copy and zip)](https://sovereignweb-site.github.io/Site__Delivery__F-0036__Predictions-2027/plain/): the same public files unencrypted, with the cell's signed sha256 manifest to check them."
  },
  "held_note": "Everything below is in the public vault (beta), open now with the link above. This page shows the images and the video itself once Dinis signs off.",
  "result": [
@@ -28,7 +28,8 @@
   {"what": "Seven themes, nine disagreements", "result": "in the analysis files", "where": "the vault's analysis/themes.json and analysis/disagreements.json"},
   {"what": "No invented figure", "result": "0 high in the cell's own fact-check against the lead's extracts (not an independent review)", "where": "https://github.com/PrompTugal/AgileCell__News__Newsroom/tree/dev/cells/predictions-2027/factcheck"},
   {"what": "Quotes match the pages", "result": "not yet checked: as extracted", "where": "each record links its original on niemanlab.org"},
-  {"what": "The vault can be cloned from this site", "result": "tried locally on 11 Dec 2026", "where": "replicate.md"}
+  {"what": "The vault can be cloned from this site", "result": "tried locally on 11 Dec 2026", "where": "replicate.md"},
+ {"what": "The plain copy is the signed vault", "result": "every file checked against the signed manifest at build time", "where": "this site's plain/ page (sha256sum -c manifest.sha256 --ignore-missing in the unzipped folder)"}
  ],
  "making_of": "making-of/now.md",
  "base_url": "https://sovereignweb-site.github.io/Site__Delivery__F-0036__Predictions-2027/",

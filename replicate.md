@@ -26,8 +26,10 @@ Media is not in Git (Dinis, 11 Dec 2026): the 103 infographics, the video and it
 ## Rebuild this site
 
 ```
-bash tools/build-site.sh      # the page (Factory template, checked), then the vault into _site/vault/
+bash tools/build-site.sh      # the page (Factory template, checked), then the vault into _site/vault/ and _site/plain/
 ```
+
+The plain copy (`_site/plain/`, made by `tools/plain_copy.py` from the same read-only clone) holds the vault's `data/`, `analysis/`, `RECOUNT.md`, `reviews/`, `build/` and `README.md` unencrypted, `manifest.sha256` (the cell's signed manifest from `manifests/`, cell commit e5416af), `predictions-2027-vault-plain.zip` (the same files plus the manifest; sorted entries and fixed times, so the zip is byte-stable for a given head) and `index.html` (each file's size and sha256, and whether it matches the manifest). The build fails if anything key-like is in the copy; the vault's public read key is the only key allowed. Check a download: `unzip predictions-2027-vault-plain.zip && cd predictions-2027-vault-plain && sha256sum -c manifest.sha256 --ignore-missing`. When the vault moves to a new head, copy the cell's new manifest into `manifests/` and set `PLAIN_MANIFEST` and `PLAIN_MANIFEST_COMMIT` in the build script; until then the page says at the top that the head differs.
 
 The build clones the vault read-only from https://dev.send.sgraph.ai with its read key, runs `sgit publish --visibility public --layout flat --yes .` in the clone, and copies the published surface and every object in its `manifest.json` into `_site/vault/`. The read key is public by design: the vault publishes it itself (the read-key file in its publish folder, served at `vault/` on this site) and the cell records it in `cell.json`. It reads the vault and cannot change it, so it sits in the build script. No write key is in this repository.
 
