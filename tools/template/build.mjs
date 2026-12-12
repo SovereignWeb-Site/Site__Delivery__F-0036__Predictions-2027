@@ -17,6 +17,15 @@
 //   making-of.md    the story of how it was made (or delivery.json making_of: a path to one)    (F-0024)
 //   sign-off.json   {signed_by, signed_at, commit, words, source}; until it exists the page carries
 //                   an "awaiting sign-off" banner
+// Design pass 1 (cl-1.design, Site__Agent__Design pass-1.md, the shared pattern for every delivery site): a sticky top
+// bar (id, short title, status pill), one section nav that scrolls inside itself, a hero with one sentence and one
+// primary action, the facts tiles, the sign-off banner under the hero, charts drawn from data (delivery.json
+// "figures", inlined as SVG), technical detail folded away, light and dark from the reader's setting, and a footer
+// with the build. Optional delivery.json fields it reads: short_title, lede, stage.secondary [{href, label, note}],
+// stage.note_href, stage.note_label, stage.technical (Markdown, shown under "Technical details"), card_fact,
+// figures [{id, section, place: start|end, file, narrow, title}] (file and narrow: SVG files in the delivery folder;
+// a <file>.json beside it may give alt, caption, table {caption, head, rows} and lists [{title, items:[{text, href}]}]),
+// version. BUILD_COMMIT in the environment names the commit the page was built from.
 // No packages needed (Node 18 or later). The default share card is drawn as SVG and rendered to a 1200 by 630 PNG
 // with Playwright when it is installed (share previews do not show SVG); without Playwright, give delivery.json a
 // raster `card`. vault/ is never read: nothing in it is published.
@@ -112,6 +121,7 @@ const publicWords = req.public_words === true;
 // --preview: a private preview that also shows the asker's words, marked so. It is stamped noindex and
 // data-preview, and check.mjs refuses it unless run with --allow-preview: never build it to a public branch.
 const PREVIEW = args.includes('--preview');
+const BUILD_COMMIT = /^[0-9a-f]{7,40}$/.test(process.env.BUILD_COMMIT || '') ? process.env.BUILD_COMMIT : '';
 const draft = d.publish_draft && d.publish_draft.by && d.publish_draft.source ? d.publish_draft : null;
 const showMedia = Boolean(signoff || draft);
 const id = d.id || req.id || 'F-NNNN';
@@ -135,7 +145,7 @@ const wrap = (t, n) => { const ls = ['']; for (const x of String(t).split(/\s+/)
 let cardLines = wrap(title, 24), cardFs = 72;
 if (cardLines.length > 3) { cardLines = wrap(title, 30); cardFs = 58; }
 if (cardLines.length > 4) { cardLines = cardLines.slice(0, 4); cardLines[3] = cardLines[3].replace(/\s*\S*$/, '') + '…'; }
-const cardSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="#07060c"/><rect width="1200" height="10" fill="${accent || '#d81ebf'}"/><text x="80" y="120" font-family="Helvetica,Arial,sans-serif" font-size="34" fill="#7fb2e0">${esc(id)} · a Factory delivery · beta</text>${cardLines.map((l, k) => `<text x="80" y="${(cardFs === 72 ? 240 : 220) + k * Math.round(cardFs * 1.17)}" font-family="Helvetica,Arial,sans-serif" font-weight="800" font-size="${cardFs}" fill="#f1eff8">${esc(l)}</text>`).join('')}<text x="80" y="560" font-family="Helvetica,Arial,sans-serif" font-size="30" fill="${signoff ? '#5ff0c4' : '#ffbf47'}">${signoff ? 'Signed off' : 'Awaiting sign-off'}</text></svg>\n`;
+const cardSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="#07060c"/><rect width="1200" height="10" fill="${accent || '#d81ebf'}"/><text x="80" y="120" font-family="Helvetica,Arial,sans-serif" font-size="34" fill="#7fb2e0">${esc(id)} · a Factory delivery · beta</text>${cardLines.map((l, k) => `<text x="80" y="${(cardFs === 72 ? 240 : 220) + k * Math.round(cardFs * 1.17)}" font-family="Helvetica,Arial,sans-serif" font-weight="800" font-size="${cardFs}" fill="#f1eff8">${esc(l)}</text>`).join('')}${d.card_fact ? `<text x="80" y="500" font-family="Helvetica,Arial,sans-serif" font-size="30" fill="#d4d1e4">${esc(d.card_fact)}</text>` : ''}<text x="80" y="560" font-family="Helvetica,Arial,sans-serif" font-size="30" fill="${signoff ? '#5ff0c4' : '#ffbf47'}">${signoff ? 'Signed off' : 'Awaiting sign-off'}</text></svg>\n`;
 fs.writeFileSync(path.join(OUT, 'card.svg'), cardSvg);
 let card = d.card && (showMedia || !/^(result|outputs)\//.test(d.card)) ? copy(d.card) : null;
 if (!card) {
@@ -185,9 +195,31 @@ function long(md) {
     return `${head}\n${markdown(first, 1)}${rest.length > 400 ? `\n<details><summary>Read it in full</summary>${markdown(rest, 1)}</details>` : markdown(rest, 1)}`;
   }).join('\n');
 }
+// ---- figures: charts drawn from the delivery's data (SVG files in the delivery folder, made at build time), inlined
+// so they take the page's colours in light and dark; the files are published too. A missing file leaves a note in
+// its place (the anchor stays), so a build without the data still passes its checks.
+const FIG = {};
+for (const f of (d.figures || [])) {
+  const sec = f.section || 'made'; (FIG[sec] ||= { start: [], end: [] })[f.place === 'end' ? 'end' : 'start'].push(f);
+}
+const inlineSvg = (rel, cls) => fs.readFileSync(path.join(SRC, rel), 'utf8').replace(/<\?xml[^>]*>\s*/, '').replace(/<style>[\s\S]*?<\/style>/g, '')
+  .replace(/^<svg\b([^>]*?)\swidth="\d+"\sheight="\d+"/, '<svg$1').replace(/^<svg\b/, `<svg focusable="false"`).trim().replace(/class="viz-svg ([a-z]+)"/, `class="viz-svg $1 ${cls}"`);
+function figure(f) {
+  const id = esc(f.id || path.basename(f.file, '.svg'));
+  if (!f.file || !fs.existsSync(path.join(SRC, f.file))) { console.warn(`warning: figure ${f.file} not found (drawn at build time from the data): a note is shown in its place`); return `<p id="${id}" class="meta viz-missing">${esc(f.title || 'A chart')}: drawn at build time from the data, which this build did not have.</p>`; }
+  const metaP = path.join(SRC, f.file.replace(/\.svg$/, '.json')); const m = fs.existsSync(metaP) ? JSON.parse(fs.readFileSync(metaP, 'utf8')) : {};
+  const pub = copy(f.file, f.file); if (f.narrow && fs.existsSync(path.join(SRC, f.narrow))) copy(f.narrow, f.narrow);
+  const narrow = f.narrow && fs.existsSync(path.join(SRC, f.narrow));
+  const t = m.table;
+  const table = t ? `<details><summary>The numbers behind the chart</summary><div class="table" tabindex="0" role="region" aria-label="${esc(t.caption || f.title || 'The numbers')}"><table><thead><tr>${t.head.map(h => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>` : '';
+  const lists = (m.lists || []).length ? `<div class="viz-lists">${m.lists.map(l => `<details><summary>${esc(l.title)}</summary><ul>${l.items.map(i => `<li>${i.href ? `<a href="${esc(i.href)}">${esc(i.text)}</a>` : esc(i.text)}</li>`).join('')}</ul></details>`).join('')}</div>` : '';
+  return `<figure class="viz" id="${id}">${f.title ? `<h3>${esc(f.title)}</h3>` : ''}<div class="viz-wide${narrow ? '' : ' only'}">${inlineSvg(f.file, 'w')}</div>${narrow ? `<div class="viz-narrow">${inlineSvg(f.narrow, 'n')}</div>` : ''}
+<figcaption>${inline(m.caption || '')} <a href="${esc(pub)}">The chart as an SVG file</a>.</figcaption>${lists}${table}</figure>`;
+}
+const figs = (sec, where) => ((FIG[sec] || {})[where] || []).map(figure).join('\n');
 // ---- sections (the record). Order and words: template copy v3 (cl-4.workshop.copywriter, Workshop 2d5468e).
 const S = [];
-const section = (sid, h, body) => body && S.push(`<section id="${sid}" aria-labelledby="${sid}-h">\n<h2 id="${sid}-h" data-n="${String(S.length + 1).padStart(2, '0')}">${h}</h2>\n${body}\n</section>`);
+const section = (sid, h, body) => body && S.push(`<section id="${sid}" aria-labelledby="${sid}-h">\n<h2 id="${sid}-h" data-n="${String(S.length + 1).padStart(2, '0')}">${h}</h2>\n${figs(sid, 'start')}${body}${figs(sid, 'end')}\n</section>`);
 const fmt = t => { const m = String(t || '').match(/^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/); return m ? `${+m[3]} ${['January','February','March','April','May','June','July','August','September','October','November','December'][+m[2] - 1]} ${m[1]}, ${m[4]}:${m[5]} UTC` : esc(t || ''); };
 const fmtShort = t => { const m = String(t || '').match(/^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/); return m ? `${+m[3]} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m[2] - 1]} ${m[4]}:${m[5]} UTC` : esc(t || ''); };
 const span = (a, b) => { const ms = Date.parse(b) - Date.parse(a); if (!(ms > 0)) return null; const h = Math.floor(ms / 3600000), m = Math.round(ms % 3600000 / 60000); return `${h} h ${m} min`; };
@@ -204,7 +236,8 @@ const items = !showMedia ? [] : (d.result || []).filter(r => !inVault(r)).map(r 
   return `<div class="result file"><p><a class="dl" href="${f}">${esc(r.title || path.basename(r.file))}</a> <span class="meta">${esc(path.extname(r.file).slice(1).toUpperCase())}, ${(size / 1024 / 1024).toFixed(1)} MB</span></p>${prev ? `<figure><img src="${prev}" alt="${esc(r.alt || 'A preview of ' + (r.title || r.file))}" loading="lazy"></figure>` : ''}${cap}</div>`;
 });
 let made = d.result_intro ? `<p>${inline(d.result_intro)}</p>\n` : '';
-if ((d.stage || {}).note) made += `<div class="play">${(d.stage || {}).href ? `<a class="btn" href="${esc(d.stage.href)}">${esc(d.stage.label || 'Play it')}</a>` : ''}<p>${inline(d.stage.note)}</p></div>\n`;
+if ((d.stage || {}).note) { const nh = d.stage.note_href || d.stage.href; made += `<div class="play">${nh ? `<a class="btn" href="${esc(nh)}">${esc(d.stage.note_label || d.stage.label || 'Play it')}</a>` : ''}<p>${inline(d.stage.note)}</p></div>\n`; }
+if ((d.stage || {}).technical) made += `<details class="tech"><summary>Technical details</summary>${markdown(d.stage.technical, 2)}</details>\n`;
 const list = `<ul class="made">${(d.result || []).map(r => `<li>${esc(r.title || path.basename(r.file))}${r.caption ? `: <span class="meta">${inline(r.caption)}</span>` : ''}</li>`).join('')}</ul>`;
 if (!showMedia) made += `<p class="held">${inline(d.held_note || "Kept in the delivery's private vault until it is signed off.")}</p>\n${list}`;
 else {
@@ -266,7 +299,7 @@ ${ag.map(a => { const [x, y] = pos[a.agent]; const r = 6 + 10 * Math.sqrt((a.com
 </svg>`;
   teamHtml = `<p>The agents that made it.${team.all_signed ? ' Every commit is signed with the agent’s own key.' : ''}</p>
 <figure class="city">${svg}</figure>
-<div class="table" tabindex="0" role="region" aria-label="A table; scroll sideways on a small screen"><table><thead><tr><th scope="col">Agent</th><th scope="col">Role</th><th scope="col">Commits</th><th scope="col">Session</th></tr></thead><tbody>${ag.map(a => `<tr><td><code>${esc(a.agent)}</code>${a.agent === team.lead ? ' <span class="tag">lead</span>' : ''}</td><td>${inline(a.role || '')}</td><td>${a.commits === undefined || a.commits === null ? '<span class="meta">not recorded</span>' : esc(a.commits)}</td><td>${a.session ? `<a href="${esc(a.session)}">session</a>` : '<span class="meta">not recorded</span>'}</td></tr>`).join('')}</tbody></table></div>
+<div class="table" tabindex="0" role="region" aria-label="The agents, their roles and sessions"><table><thead><tr><th scope="col">Agent</th><th scope="col">Role</th><th scope="col">Commits</th><th scope="col">Session</th></tr></thead><tbody>${ag.map(a => `<tr><td><code>${esc(a.agent)}</code>${a.agent === team.lead ? ' <span class="tag">lead</span>' : ''}</td><td>${inline(a.role || '')}</td><td>${a.commits === undefined || a.commits === null ? '<span class="meta">not recorded</span>' : esc(a.commits)}</td><td>${a.session ? `<a href="${esc(a.session)}">session</a>` : '<span class="meta">not recorded</span>'}</td></tr>`).join('')}</tbody></table></div>
 <p class="meta">Each session is where that agent did the work; its link is kept as the record, and may need access to open.</p>
 <p class="meta">${team.people ? `People: ${esc(team.people)}.` : signoff ? 'One person asked and signed off.' : 'One person asked.'}${team.source ? ` Source: ${inline(team.source)}` : ''}</p>`;
 } else teamHtml = '<p>Team not recorded.</p>';
@@ -280,7 +313,7 @@ if (models) {
   cost = `<p>What each model and agent session cost, as measured.</p>`;
   const rows = [...ext.map(m => [`<code>${esc(m.model)}</code>${m.note ? `<br><span class="meta">${inline(m.note)}</span>` : ''}`, `${esc(m.runs ?? '')}${m.rejected ? ` <span class="meta">(${esc(m.rejected)} rejected)</span>` : ''}`, m.prompt_tokens === undefined && m.completion_tokens === undefined ? '<span class="meta">n/a</span>' : `${esc(m.prompt_tokens ?? '')} / ${esc(m.completion_tokens ?? '')}`, m.cost_text ? inline(m.cost_text) : money(m.cost_usd)]),
     ...(models.agent_sessions || []).map(a => [`${esc(a.agent)} <span class="meta">agent session</span>`, '', '', money(a.cost_usd)])];
-  if (rows.length) cost += `<div class="table" tabindex="0" role="region" aria-label="A table; scroll sideways on a small screen"><table><thead><tr><th scope="col">Model or agent</th><th scope="col">Runs</th><th scope="col">Tokens</th><th scope="col">Cost</th></tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  if (rows.length) cost += `<div class="table" tabindex="0" role="region" aria-label="What each model and agent session cost"><table><thead><tr><th scope="col">Model or agent</th><th scope="col">Runs</th><th scope="col">Tokens</th><th scope="col">Cost</th></tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   cost += models.total_text ? `<p><strong>Total: ${inline(models.total_text)}.</strong></p>` : models.total_cost_usd !== undefined ? `<p><strong>Total: US$ ${Number(models.total_cost_usd).toFixed(2)}.</strong></p>` : '';
   if (models.cost_note) cost += `<p class="meta">${inline(models.cost_note)}</p>`;
 } else cost = '<p>Cost not recorded.</p>';
@@ -322,7 +355,7 @@ section('how', 'How it was made', how);
 const nAgents = team && team.agents ? team.agents.length : null;
 const facts = [
   ['asked', 'Asked by', req.asker ? `${esc(req.asker)}${req.asked_short ? `<small>${esc(req.asked_short)}</small>` : briefAt ? `<small>${fmtShort(briefAt)}</small>` : ''}` : 'not recorded'],
-  ['time', 'Time taken', took ? `${took}<small>brief to sign-off</small>` : sofar ? `${sofar} so far<small>not signed off</small>` : 'not signed off'],
+  ['time', 'Time taken', took ? `${took}<small>brief to sign-off</small>` : sofar ? `${sofar} so far<small>awaiting sign-off</small>` : 'Not yet<small>awaiting sign-off</small>'],
   ['team', 'Team', nAgents ? `${nAgents} agents${team.cells ? `<small>${team.cells.length} cell${team.cells.length === 1 ? '' : 's'}</small>` : ''}` : 'not recorded'],
   ['cost', 'Cost', models ? (models.strip_cost ? `${esc(models.strip_cost)}${models.strip_cost_note ? `<small>${esc(models.strip_cost_note)}</small>` : ''}` : models.total_cost_usd !== undefined ? `US$ ${Number(models.total_cost_usd).toFixed(2)}` : 'not recorded') : 'not recorded'],
   ['checks', 'Checks', d.checks_short ? `${esc(d.checks_short)}${d.checks_note ? `<small>${esc(d.checks_note)}</small>` : ''}` : 'none yet'],
@@ -340,25 +373,29 @@ if (stg.page_dir) {
   if (!fs.existsSync(pd)) console.warn(`warning: stage.page_dir not found: ${stg.page_dir}`);
   else for (const f of fs.readdirSync(pd)) { if (f === 'index.html' || /\.(sh|md|py|mjs|cjs)$/.test(f) || f.startsWith('.')) continue; const from = path.join(pd, f); if (fs.statSync(from).isFile()) fs.copyFileSync(from, path.join(OUT, f)); }
 }
-const navHtml = `<nav aria-label="This delivery">
-${[['made', 'Made'], ['asked', 'Asked'], ['time', 'Time'], ['team', 'Team'], ['cost', 'Cost'], ['checks', 'Checks'], ['posted', 'Posted'], ['how', 'How']].map(([k, n]) => `<a href="#${k}">${n}</a>`).join('\n')}
+// the section nav: one row that scrolls inside itself on a phone, never widening the page (pattern items 1 and 2)
+const navHtml = `<nav class="sections" aria-label="Sections of this page" tabindex="0">
+${[['made', 'Result'], ['asked', 'Request'], ['time', 'Time'], ['team', 'Team'], ['cost', 'Cost'], ['checks', 'Checks'], ['posted', 'Posted'], ['how', 'How it was made']].map(([k, n]) => `<a href="#${k}">${n}</a>`).join('\n')}
 </nav>`;
+const statusPill = signoff ? `Signed off ${esc(fmtShort(signoff.signed_at).replace(/ \d\d:\d\d UTC$/, ''))}` : 'Awaiting sign-off';
+const topHtml = `<header class="top">
+<div class="topbar"><p><span class="tb-id">${esc(id)}</span><span class="tb-title"> · ${esc(d.short_title || title)}</span></p><p class="pill${signoff ? ' ok' : ''}">${statusPill}</p></div>
+${navHtml}
+</header>`;
+const secondary = (stg.secondary || []).filter(x => x && x.href && x.label);
 const stageHtml = `<div class="stage${poster ? ' has-poster' : ''}">
 <div class="stage-in">
-${navHtml}
 <div class="stage-text">
-<p class="kicker">${esc(id)} · ${esc(req.service || 'delivery')} · <span class="beta">beta</span></p>
+<p class="kicker">${esc(id)} · ${d.factory_url ? `<a href="${esc(d.factory_url)}">a Factory delivery</a>` : 'a Factory delivery'} · <span class="beta">beta</span></p>
 <h1>${esc(title)}</h1>
-<p class="promise">See it. Check it. Make it again.</p>
-<p class="crumb">${d.factory_url ? `<a href="${esc(d.factory_url)}">A delivery of the Factory</a>` : 'A delivery of the Factory'}: one request in, one delivery out.</p>
-${summary ? `<p class="lede">${inline(summary)}</p>` : ''}
-${stg.href ? `<p class="play"><a class="btn" href="${esc(stg.href)}">${esc(stg.label || 'Play it')}</a></p>` : ''}
-${signoff ? '' : `<p class="wait banner" role="note"><strong>Awaiting sign-off.</strong> Shown marked as a draft, and shared only once it is signed off.</p>`}
-${PREVIEW ? `<p class="wait banner" role="note"><strong>A private link.</strong> Please do not share it.</p>` : ''}
+${(d.lede || summary) ? `<p class="lede">${inline(d.lede || summary)}</p>` : ''}
+${stg.href || secondary.length ? `<div class="actions">${stg.href ? `<a class="btn" href="${esc(stg.href)}">${esc(stg.label || 'Play it')}</a>` : ''}${secondary.map(x => `<span class="act2"><a href="${esc(x.href)}">${esc(x.label)}</a>${x.note ? `<small>${inline(x.note)}</small>` : ''}</span>`).join('')}</div>` : ''}
 </div>
 ${poster ? `<figure class="poster"><img src="${poster}" alt="${esc(stg.poster_alt || title)}">${stg.poster_caption ? `<figcaption>${inline(stg.poster_caption)}</figcaption>` : ''}</figure>` : ''}
 </div>
 </div>`;
+const bannerHtml = `${signoff ? '' : `<p class="wait banner" role="note"><strong>Awaiting sign-off.</strong> Shown marked as a draft, and shared only once it is signed off.</p>`}
+${PREVIEW ? `<p class="wait banner" role="note"><strong>A private link.</strong> Please do not share it.</p>` : ''}`;
 
 // ---- page
 const desc = `${summary.replace(/\.$/, '')}. Made by AI agents from one request, ${signoff ? `signed off by ${signoff.signed_by}.` : 'awaiting sign-off.'}`.trim();
@@ -386,17 +423,18 @@ ${PREVIEW ? '<meta name="robots" content="noindex, nofollow">\n' : ''}<title>${e
 </head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
-<header>
+${topHtml}
 ${stageHtml}
-<div class="strip-wrap">${strip}</div>
-</header>
+<div class="strip-wrap">${strip}
+${bannerHtml}</div>
 <main id="main">
 ${S.join('\n')}
 <p class="contact">Want one like this? <a href="mailto:agent@riskmandate.ai">Contact us</a>.</p>
 </main>
 <footer>
-<p>${d.factory_url ? `Made by <a href="${esc(d.factory_url)}">the Factory</a>` : 'Made by the Factory'}, part of Sovereign Web. Every delivery comes with its prompts, everything made on the way, the checks, and a way to make it again.${d.repository ? ` <a href="${esc(d.repository)}">The repository</a>.` : ''}</p>
-<p>Static page: no cookies, no tracking, no third-party scripts or fonts. Text CC BY 4.0.</p>
+<p><strong>${esc(id)}</strong>: ${esc(title)}.${d.repository ? ` <a href="${esc(d.repository)}">The repository</a>.` : ''}${d.factory_url ? ` <a href="${esc(d.factory_url)}">The Factory's index</a>.` : ''}</p>
+<p>${d.factory_url ? `Made by <a href="${esc(d.factory_url)}">the Factory</a>` : 'Made by the Factory'}, part of Sovereign Web. Every delivery comes with its prompts, everything made on the way, the checks, and a way to make it again.</p>
+<p>Built${d.version ? ` from version ${esc(d.version)}` : ''}${BUILD_COMMIT ? `${d.version ? ',' : ' from'} commit ${d.repository ? `<a href="${esc(d.repository.replace(/\/$/, ''))}/commit/${esc(BUILD_COMMIT)}"><code>${esc(BUILD_COMMIT.slice(0, 7))}</code></a>` : `<code>${esc(BUILD_COMMIT.slice(0, 7))}</code>`}` : ''}. Static page: no cookies, no tracking, no third-party scripts or fonts. Text CC BY 4.0. <a href="mailto:agent@riskmandate.ai">Contact us</a>.</p>
 </footer>
 </body>
 </html>

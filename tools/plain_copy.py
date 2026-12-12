@@ -88,7 +88,7 @@ for rel in files:
     p = os.path.join(out, rel); h = sha(p)
     st = "not listed" if rel not in signed else "match" if signed[rel] == h else "differs"
     counts[st] += 1
-    rows.append(f'<tr><td><a href="{e(urllib.parse.quote(rel))}">{e(rel)}</a></td><td class="n">{size(os.path.getsize(p))}</td>'
+    rows.append(f'<tr><td class="f"><a href="{e(urllib.parse.quote(rel))}">{e(rel)}</a></td><td class="n">{size(os.path.getsize(p))}</td>'
                 f'<td><code>{h}</code></td><td class="s-{st.replace(" ", "-")}">{st}</td></tr>')
 missing = sorted(p for p in signed if any(p == t or p.startswith(t + "/") for t in PATHS) and p not in set(files))
 same_head = head == man_head and vault_id == man_vault
@@ -97,6 +97,9 @@ mrel = f"{CELL_DIR}/manifests/{os.path.basename(manifest_path)}"
 zsize, zsha = os.path.getsize(zpath), sha(zpath)
 msha = sha(os.path.join(out, "manifest.sha256"))
 title = "Predictions 2027 vault, plain copy"
+# the status pill, as on the delivery page (run from the repository root by tools/build-site.sh)
+signed_off = os.path.exists("sign-off.json")
+pill, pill_cls = ("Signed off", " ok") if signed_off else ("Awaiting sign-off", "")
 desc = f"An unencrypted copy of the public files of vault {vault_id} at head {head}: data, analysis, reviews and build files, with the cell's signed sha256 manifest."
 warn = "" if same_head else (
     f'<p class="alert" role="alert"><strong>The vault has moved on.</strong> This copy is of head <code>{e(head)}</code>, '
@@ -127,13 +130,27 @@ main.plain{{padding-top:2rem}}
 .plain th{{position:sticky;top:0;background:var(--card)}}
 .plain td.n{{text-align:right;white-space:nowrap}}
 .plain td code{{font-size:.75rem;word-break:break-all}}
+.plain code{{overflow-wrap:anywhere}}.plain .meta code{{word-break:break-all}}
+.plain li,.plain dd,.plain p{{overflow-wrap:anywhere}}
+.plain td.f{{overflow-wrap:anywhere}}
+@media (max-width:640px){{
+  .plain .facts{{grid-template-columns:1fr}}.plain .facts dd{{margin-bottom:.4rem}}
+  .plain thead{{position:absolute;left:-9999px}}
+  .plain table,.plain tbody,.plain tr,.plain td{{display:block;width:auto}}
+  .plain tr{{padding:.45rem .7rem;border-bottom:1px solid var(--line)}}
+  .plain td{{border:0;padding:.1rem 0}}
+  .plain td.n,.plain td[class^="s-"]{{display:inline-block;text-align:left;margin-right:.8rem}}
+  .plain td.n::before{{content:"Size ";color:var(--muted);font-weight:400}}
+  .plain td[class^="s-"]::before{{content:"Manifest: ";color:var(--muted);font-weight:400}}
+}}
 .plain .s-match{{color:var(--done);font-weight:700}}.plain .s-differs{{color:var(--fail);font-weight:700}}.plain .s-not-listed{{color:var(--risk);font-weight:700}}
 </style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
+<header class="top"><div class="topbar"><p><a class="tb-id" href="../">F-0036</a><span class="tb-title"> · Predictions 2027, plain copy</span></p><p class="pill{pill_cls}">{pill}</p></div></header>
 <main id="main" class="plain">
-<p class="kicker">F-0036 <span class="beta">beta</span></p>
+<p class="kicker">F-0036 · the vault's public files, unencrypted · <span class="beta">beta</span></p>
 <h1>{e(title)}</h1>
 {warn}
 <p class="lede">An unencrypted copy of what the vault's public read key already exposes, so anyone can read the data without sgit.</p>

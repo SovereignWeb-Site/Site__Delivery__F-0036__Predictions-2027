@@ -23,6 +23,7 @@
 - [x] "Awaiting sign-off" banner until `sign-off.json` exists.
 - [x] `node tools/template/check.mjs` passes (run by `tools/build-site.sh`).
 - [x] The vault rendered into the site's `vault/` folder and cloneable from it (tried locally).
+- [x] Design pass 1 (cl-1.design, 12 Dec 2026): no sideways scroll on a phone (checked at 320, 375 and 390 px), plainer facts tiles, the map and two more charts drawn from the data at build time, the vault button says what it opens, dark mode for the whole page.
 
 ## The repository
 - [ ] Name SovereignWeb-Site/Site__Delivery__F-0036__Predictions-2027, created by cl-1.infra.

@@ -5,10 +5,13 @@
 // images have alt text; one h1 and headings in order; no em dashes outside quoted or verbatim text.
 // And the delivery's own rules: the result comes first; the sections come in order; the "awaiting sign-off"
 // banner is shown before the first section exactly when sign-off.json is missing.
+// Design pass 1 (cl-1.design pass-1.md item 15): no page scrolls sideways at 320, 375 or 390 px (width.mjs, with
+// Playwright when it is installed, as for the share card; without it, a warning).
 // Exits 1 on any problem. No dependencies.
 import fs from 'node:fs';
 import path from 'node:path';
 import { imageSize } from './imgsize.mjs';
+import { pageWidths } from './width.mjs';
 
 const ARGS = process.argv.slice(2).filter(a => !a.startsWith('--'));
 const ALLOW_PREVIEW = process.argv.includes('--allow-preview');
@@ -173,6 +176,10 @@ for (const f of files.filter(f => /\.(css|svg)$/.test(f))) {
   if (/<script/i.test(t)) bad(f, 'script in file');
   if (/@import|@font-face|url\(\s*["']?(https?:)?\/\//i.test(t) || /(?:href|src)="(https?:)?\/\//i.test(t)) bad(f, 'external reference');
 }
+
+const widths = await pageWidths(pages);
+if (!widths) console.warn('warning: Playwright not found, so page width at phone sizes was not checked');
+else for (const r of widths.filter(r => !r.ok)) bad(r.file, `${r.sw} px wide at a ${r.width} px screen: the page scrolls sideways (wrap long tokens; put tables in a .table wrapper)`);
 
 if (problems.length) { console.error(problems.join('\n')); console.error(`\n${problems.length} problem(s)`); process.exit(1); }
 console.log(`ok: ${pages.length} page(s), ${files.length} files; ${signed ? 'signed off' : 'awaiting sign-off, banner shown'}`);

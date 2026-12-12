@@ -28,6 +28,8 @@ Lead: journalist@newsroom.sgit.ai (newsroom.writer). Roles: ontologist, libraria
 
 - Plain copy (Dinis, 12 Dec 2026): the site also carries the vault's public files unencrypted at `plain/` (data, analysis, RECOUNT.md, reviews, build, README.md; 575 files), with the signed manifest as `manifest.sha256`, a zip, and a page that checks each file against the manifest (all 575 match at head obj-cas-imm-1d0cd084cb58). Linked from the page: Read the data without sgit (plain copy and zip).
 
+- Design pass 1 (cl-1.design, 12 Dec 2026, applied by predictions.designer; not yet committed by the lead): the page no longer scrolls sideways on a phone; a sticky top bar with the status, one section nav that scrolls inside itself, plainer tile words ("Not yet (awaiting sign-off)", "No serious issues"), "Open the map" as the main action and "Open the encrypted vault (beta)" beside it, dark mode for the whole page, and three charts drawn as SVG at build time from the vault's data: the map (103 predictions in seven themes), the nine disagreements, the team and the time. The changes are in the template (`tools/template/`), ready to be the shared pattern for the other delivery sites, with a new page-width check.
+
 ## Next
 - Dinis's sign-off (F-0036 phase 6, through cl-1.decisions).
 - Page checks the cell cannot do: every quote and "as cited by" figure, the spelling Jorgensen or Jorgenson, Georgia Fort's role.

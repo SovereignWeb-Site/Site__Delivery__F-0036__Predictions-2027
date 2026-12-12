@@ -4,10 +4,15 @@
 # text, F-0024 d6: cl-4.workshop.copywriter's fields, consent limits kept) is laid over delivery.json there, and the
 # page is built into _site/ and checked. Media and prompts in full appear only once the delivery is signed off.
 #   bash tools/build-site.sh            -> _site/
-# F-0036 adds one step after the template's build and check (lines up to `check.mjs` are the template's, unchanged):
-# the vault is cloned read-only, published as static files and copied into _site/vault/, and its public files are
+# F-0036 adds steps around the template's build and check: the vault is cloned read-only (before the build, for the
+# charts), published as static files and copied into _site/vault/, and its public files are
 # copied unencrypted into _site/plain/ with the signed manifest and a zip (tools/plain_copy.py; see the end of this file).
-#   SKIP_VAULT=1 bash tools/build-site.sh   -> the page only, without the vault
+#   SKIP_VAULT=1 bash tools/build-site.sh   -> the page only, without the vault (and without the three charts)
+# Design pass 1 (cl-1.design, 12 Dec 2026): the page's three charts (tools/infographics.mjs) are drawn from the vault's
+# data, so the read-only vault clone now runs BEFORE the template's build and check, and the charts are written into
+# the scratch copy, where the template inlines them and check.mjs checks them with the rest of the page. Publishing
+# the vault into _site/vault/ and the plain copy still run after check.mjs, as before (the vault's own index.html is
+# the vault's app, not a page of this template); tools/template/width.mjs then checks plain/index.html at phone widths.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 B=$(mktemp -d); trap 'rm -rf "$B"' EXIT
@@ -29,8 +34,21 @@ for (const r of JSON.parse(fs.readFileSync("page-redact.json","utf8"))) {
   const f=p+"/"+r.file; if (!fs.existsSync(f)) continue; const re=new RegExp(r.match,"i");
   fs.writeFileSync(f, fs.readFileSync(f,"utf8").split("\n").filter(l=>!(re.test(l)&&r.note==="")).map(l=>re.test(l)?(l.match(/^(\s*(?:[-*]|\d+\.)\s+)/)||["",""])[1]+(r.note||"(withheld until Dinis has heard it)"):l).join("\n"));
 }' "$B"; fi
+
+# ---- F-0036: the read-only vault clone (see below for what it is used for) and the three charts drawn from it
+VAULT_READ_KEY="${VAULT_READ_KEY:-sgit_public_read_4949ab03345f9a5eaf057b6e34d52bd7147a3e43c21528d0c113bb5b6c67a691:wh0vdu7y}"
+VAULT_SERVER="${VAULT_SERVER:-https://dev.send.sgraph.ai}"
+SGIT_VERSION=0.27.0
+V=$(mktemp -d); trap 'rm -rf "$B" "$V"' EXIT
+if [ "${SKIP_VAULT:-}" != 1 ]; then
+  command -v sgit >/dev/null || { echo "vault: sgit is not installed (pip install sgit-ai==$SGIT_VERSION)" >&2; exit 1; }
+  sgit --version | grep -q "v$SGIT_VERSION" || echo "warning: tested with sgit-ai $SGIT_VERSION, found $(sgit --version)" >&2
+  ( cd "$V" && sgit clone "$VAULT_READ_KEY" vault --base-url "$VAULT_SERVER" >/dev/null )
+  node tools/infographics.mjs "$V/vault" "$B/infographics" "$PWD"
+fi
+
 rm -rf _site
-node tools/template/build.mjs "$B" --out "$PWD/_site"
+BUILD_COMMIT="$(git rev-parse HEAD 2>/dev/null || true)" node tools/template/build.mjs "$B" --out "$PWD/_site"
 node tools/template/check.mjs "$PWD/_site" "$B"
 
 # ---- F-0036: the vault, rendered from this repository without committing its encrypted objects (about 90 MB).
@@ -41,15 +59,8 @@ node tools/template/check.mjs "$PWD/_site" "$B"
 #   sgit clone <read key> <dir> --transport static --base-url <site>/vault
 # The read key is public by design: the vault publishes it itself (the read-key file in its publish folder) and the
 # cell records it in cell.json. It opens the vault for reading only; no write key is anywhere in this repository.
-# This runs after check.mjs on purpose: the vault's own index.html is the vault's app, not a page of this template.
+# Publishing runs after check.mjs on purpose: the vault's own index.html is the vault's app, not a page of this template.
 [ "${SKIP_VAULT:-}" = 1 ] && { echo "vault: skipped (SKIP_VAULT=1)"; exit 0; }
-VAULT_READ_KEY="${VAULT_READ_KEY:-sgit_public_read_4949ab03345f9a5eaf057b6e34d52bd7147a3e43c21528d0c113bb5b6c67a691:wh0vdu7y}"
-VAULT_SERVER="${VAULT_SERVER:-https://dev.send.sgraph.ai}"
-SGIT_VERSION=0.27.0
-command -v sgit >/dev/null || { echo "vault: sgit is not installed (pip install sgit-ai==$SGIT_VERSION)" >&2; exit 1; }
-sgit --version | grep -q "v$SGIT_VERSION" || echo "warning: tested with sgit-ai $SGIT_VERSION, found $(sgit --version)" >&2
-V=$(mktemp -d); trap 'rm -rf "$B" "$V"' EXIT
-( cd "$V" && sgit clone "$VAULT_READ_KEY" vault --base-url "$VAULT_SERVER" >/dev/null )
 ( cd "$V/vault" && rm -rf .sg_vault/publish && sgit publish --visibility public --layout flat --yes . >/dev/null )
 python3 -I - "$V/vault" "$PWD/_site/vault" <<'PY'
 import json, os, shutil, sys
@@ -75,3 +86,5 @@ PY
 PLAIN_MANIFEST="${PLAIN_MANIFEST:-manifests/vault-wh0vdu7y-obj-cas-imm-1d0cd084cb58.sha256}"
 PLAIN_MANIFEST_COMMIT="${PLAIN_MANIFEST_COMMIT:-e5416afd4f4f8cd2f7eef1306b8e2577042f7503}"
 python3 -I tools/plain_copy.py "$V/vault" "$PWD/_site" "$PLAIN_MANIFEST" "$VAULT_READ_KEY" "$PLAIN_MANIFEST_COMMIT"
+# the plain copy's page is made after check.mjs, so its width at phone sizes is checked here (design pass 1)
+node tools/template/width.mjs "$PWD/_site" plain/index.html

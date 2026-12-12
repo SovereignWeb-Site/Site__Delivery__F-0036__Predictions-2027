@@ -1,13 +1,20 @@
 {
  "id": "F-0036",
  "title": "Nieman Lab's 2027 predictions, mapped",
+ "short_title": "Predictions 2027, mapped",
  "summary": "103 predictions for journalism in 2027, mapped from extracts of each page by an agile cell of AI agents: seven themes, nine disagreements, the evidence behind each, the gap none of the 103 records fills, and a public vault (beta) with every record, graph, chart, article and the video.",
+ "lede": "103 predictions for journalism in 2027, mapped from extracts of each page by an agile cell of AI agents into seven themes and nine disagreements, with the evidence behind each, for anyone who wants the year's forecasts on one page.",
+ "card_fact": "103 predictions · 7 themes · 9 disagreements",
  "request_summary": "Dinis Cruz asked for a delivery repository for the newsroom's Predictions 2027 package: a place that holds the materials and renders the vault from them.",
  "result_intro": "**The map.** 103 pieces from Nieman Lab's Predictions for Journalism 2027 sit in **seven themes**: Business models 36, Provenance, trust and proof of human 22, Builders and open models 15, Sceptics and going offline 15, Agents as readers 11, AI must pay 8, the rest 20 (a piece can sit in two). By the analyst's call they disagree in **nine** places: one incompatible forecast (agents in 2027 or not), five tensions and three approaches that can coexist, from meeting audiences where they are against bringing them home, to video podcasts against listening. Seven pieces rest on data, 41 on mixed evidence, 55 on anecdote or opinion; sixteen predictions can be checked in December 2027. **The gap:** none of the 103 records proposes that sources own their data and license it themselves.",
  "stage": {
-  "href": "https://dev.vault.sgraph.ai/#sgit_public_read_4949ab03345f9a5eaf057b6e34d52bd7147a3e43c21528d0c113bb5b6c67a691%3Awh0vdu7y",
-  "label": "Open the vault",
-  "note": "Open the vault (beta) in the [vault browser](https://dev.vault.sgraph.ai/#sgit_public_read_4949ab03345f9a5eaf057b6e34d52bd7147a3e43c21528d0c113bb5b6c67a691%3Awh0vdu7y), or from [this site's own copy](https://sovereignweb-site.github.io/Site__Delivery__F-0036__Predictions-2027/vault/) (the `./vault/` folder), which anyone can clone: `sgit clone sgit_public_read_4949ab03345f9a5eaf057b6e34d52bd7147a3e43c21528d0c113bb5b6c67a691:wh0vdu7y predictions-2027 --transport static --base-url https://sovereignweb-site.github.io/Site__Delivery__F-0036__Predictions-2027/vault`. The read key is public by design. [Read the data without sgit (plain copy and zip)](https://sovereignweb-site.github.io/Site__Delivery__F-0036__Predictions-2027/plain/): the same public files unencrypted, with the cell's signed sha256 manifest to check them."
+  "href": "#map",
+  "label": "Open the map",
+  "secondary": [{"href": "https://dev.vault.sgraph.ai/#sgit_public_read_4949ab03345f9a5eaf057b6e34d52bd7147a3e43c21528d0c113bb5b6c67a691%3Awh0vdu7y", "label": "Open the encrypted vault (beta)", "note": "Opens the public vault, no account needed"}, {"href": "https://sovereignweb-site.github.io/Site__Delivery__F-0036__Predictions-2027/plain/", "label": "Read the data without sgit (plain copy)", "note": "The same public files unencrypted, checked against a signed manifest"}],
+  "note_href": "https://dev.vault.sgraph.ai/#sgit_public_read_4949ab03345f9a5eaf057b6e34d52bd7147a3e43c21528d0c113bb5b6c67a691%3Awh0vdu7y",
+  "note_label": "Open the encrypted vault (beta)",
+  "note": "Opens the public vault (beta) in the vault browser: no account needed, the read key in the link is public by design. The same vault is copied into [this site's own vault folder](https://sovereignweb-site.github.io/Site__Delivery__F-0036__Predictions-2027/vault/) at every build, and its public files are also here unencrypted: [read the data without sgit (plain copy and zip)](https://sovereignweb-site.github.io/Site__Delivery__F-0036__Predictions-2027/plain/), checked against the cell's signed sha256 manifest.",
+  "technical": "Clone the vault from this site with sgit (beta):\n\n```\nsgit clone sgit_public_read_4949ab03345f9a5eaf057b6e34d52bd7147a3e43c21528d0c113bb5b6c67a691:wh0vdu7y predictions-2027 --transport static --base-url https://sovereignweb-site.github.io/Site__Delivery__F-0036__Predictions-2027/vault\n```\n\nThe read key opens the vault for reading only; no write key is in this repository. Vault `wh0vdu7y`; the plain copy lists every file with its size and sha256."
  },
  "held_note": "Everything below is in the public vault (beta), open now with the link above. This page shows the images and the video itself once Dinis signs off.",
  "result": [
@@ -21,17 +28,22 @@
   {"title": "The published vault", "caption": "vault wh0vdu7y, public read key, rendered into this site's vault folder at every build"}
  ],
  "input_summary": "Nieman Lab's Predictions for Journalism 2027 collection (103 pieces on 11 December 2026), read through the lead's per-page extracts, because niemanlab.org could not be read from the cell's session.",
- "checks_short": "0 high",
- "checks_note": "the cell's own check vs extracts",
+ "checks_short": "No serious issues",
+ "checks_note": "0 high in the cell's own fact-check against the extracts",
  "verify": [
   {"what": "103 pieces, one record each", "result": "103 records, 103 extracts, 103 listed", "where": "the vault's data/records, and the cell's factcheck/report.md"},
   {"what": "Seven themes, nine disagreements", "result": "in the analysis files", "where": "the vault's analysis/themes.json and analysis/disagreements.json"},
   {"what": "No invented figure", "result": "0 high in the cell's own fact-check against the lead's extracts (not an independent review)", "where": "https://github.com/PrompTugal/AgileCell__News__Newsroom/tree/dev/cells/predictions-2027/factcheck"},
   {"what": "Quotes match the pages", "result": "not yet checked: as extracted", "where": "each record links its original on niemanlab.org"},
   {"what": "The vault can be cloned from this site", "result": "tried locally on 11 Dec 2026", "where": "replicate.md"},
- {"what": "The plain copy is the signed vault", "result": "every file checked against the signed manifest at build time", "where": "this site's plain/ page (sha256sum -c manifest.sha256 --ignore-missing in the unzipped folder)"}
+  {"what": "The plain copy is the signed vault", "result": "every file checked against the signed manifest at build time", "where": "this site's plain/ page (sha256sum -c manifest.sha256 --ignore-missing in the unzipped folder)"}
  ],
  "making_of": "making-of/now.md",
  "base_url": "https://sovereignweb-site.github.io/Site__Delivery__F-0036__Predictions-2027/",
- "repository": "https://github.com/SovereignWeb-Site/Site__Delivery__F-0036__Predictions-2027"
+ "repository": "https://github.com/SovereignWeb-Site/Site__Delivery__F-0036__Predictions-2027",
+ "figures": [
+  {"id": "map", "section": "made", "place": "start", "file": "infographics/themes.svg", "narrow": "infographics/themes-narrow.svg", "title": "The map: 103 predictions in seven themes"},
+  {"id": "disagreements-map", "section": "made", "place": "end", "file": "infographics/disagreements.svg", "narrow": "infographics/disagreements-narrow.svg", "title": "Nine disagreements"},
+  {"id": "team-time", "section": "time", "place": "start", "file": "infographics/team-time.svg", "narrow": "infographics/team-time-narrow.svg", "title": "The team and the time"}
+ ]
 }

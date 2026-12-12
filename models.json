@@ -10,7 +10,7 @@
  ],
  "total_text": "US$ 4.25 for images; agent sessions not recorded",
  "strip_cost": "US$ 4.25",
- "strip_cost_note": "images; sessions not counted",
+ "strip_cost_note": "images only; agent sessions not counted",
  "cost_note": "From the cell's cell.json spend record (cap 40 USD). Agent session costs are not recorded.",
  "source": "PrompTugal/AgileCell__News__Newsroom cells/predictions-2027/cell.json, spend"
 }
